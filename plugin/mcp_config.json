@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "ctx": {
+      "command": "node",
+      "args": ["${PLUGIN_ROOT}/scripts/ctxsync.mjs", "mcp"]
+    }
+  }
+}

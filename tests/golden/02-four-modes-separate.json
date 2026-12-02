@@ -1,0 +1,51 @@
+{
+  ".agents/rules/always-core.md": {
+    "adapter": "antigravity",
+    "sources": [
+      ".context/rules/always-core.md"
+    ],
+    "degraded": null,
+    "content": "---\ntrigger: always_on\n---\n<!-- ctxsync: generated from .context/rules/always-core.md — edit the source, then run `npx ctxsync sync` -->\n\nAlways lint before commit.\n"
+  },
+  ".claude/rules/always-core.md": {
+    "adapter": "claude",
+    "sources": [
+      ".context/rules/always-core.md"
+    ],
+    "degraded": null,
+    "content": "<!-- ctxsync: generated from .context/rules/always-core.md — edit the source, then run `npx ctxsync sync` -->\n\nAlways lint before commit.\n"
+  },
+  ".cursor/rules/always-core.mdc": {
+    "adapter": "cursor",
+    "sources": [
+      ".context/rules/always-core.md"
+    ],
+    "degraded": null,
+    "content": "---\nalwaysApply: true\n---\n<!-- ctxsync: generated from .context/rules/always-core.md — edit the source, then run `npx ctxsync sync` -->\n\nAlways lint before commit.\n"
+  },
+  ".github/copilot-instructions.md": {
+    "adapter": "copilot",
+    "sources": [
+      ".context/AGENTS.md",
+      ".context/rules/always-core.md"
+    ],
+    "degraded": null,
+    "content": "<!-- ctxsync: generated from .context/AGENTS.md, .context/rules/always-core.md — edit the source, then run `npx ctxsync sync` -->\n\n# Base\n\n<!-- ctxsync:rule id=always-core -->\nAlways lint before commit.\n<!-- /ctxsync:rule -->\n"
+  },
+  "AGENTS.md": {
+    "adapter": "agents-md",
+    "sources": [
+      ".context/AGENTS.md"
+    ],
+    "degraded": null,
+    "content": "<!-- ctxsync: generated from .context/AGENTS.md — edit the source, then run `npx ctxsync sync` -->\n\n# Base\n"
+  },
+  "CLAUDE.md": {
+    "adapter": "claude",
+    "sources": [
+      ".context/AGENTS.md"
+    ],
+    "degraded": null,
+    "content": "<!-- ctxsync: generated from .context/AGENTS.md — edit the source, then run `npx ctxsync sync` -->\n\n@AGENTS.md\n"
+  }
+}

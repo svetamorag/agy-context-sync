@@ -1,0 +1,54 @@
+{
+  ".agents/rules/ctx-decisions.md": {
+    "adapter": "antigravity",
+    "sources": [
+      ".context/memory/decisions.md"
+    ],
+    "degraded": null,
+    "content": "---\ntrigger: model_decision\ndescription: \"Before making architectural decisions or choosing libraries, consult project decisions in .context/memory/decisions.md or call memory_search.\"\n---\n<!-- ctxsync: generated from .context/memory/decisions.md — edit the source, then run `npx ctxsync sync` -->\n\nBefore proposing architectural changes, data-model choices, or new dependencies, read `.context/memory/decisions.md` or call the `memory_search` MCP tool so established project decisions are respected.\n"
+  },
+  ".cursor/rules/ctx-decisions.mdc": {
+    "adapter": "cursor",
+    "sources": [
+      ".context/memory/decisions.md"
+    ],
+    "degraded": null,
+    "content": "---\ndescription: \"Before making architectural decisions or choosing libraries, read .context/memory/decisions.md or call memory_search.\"\nalwaysApply: false\n---\n<!-- ctxsync: generated from .context/memory/decisions.md — edit the source, then run `npx ctxsync sync` -->\n\nConsult `.context/memory/decisions.md` (or call the `memory_search` MCP tool) before making architectural decisions or selecting libraries.\n"
+  },
+  ".cursor/rules/ctx-handoff.mdc": {
+    "adapter": "cursor",
+    "sources": [
+      ".context/memory/handoff.md"
+    ],
+    "degraded": null,
+    "content": "---\ndescription: Current project handoff state (auto-synced from .context/memory/handoff.md)\nalwaysApply: true\n---\n<!-- ctxsync: generated from .context/memory/handoff.md — edit the source, then run `npx ctxsync sync` -->\n\n# Handoff · updated 2026-11-29 18:40 · Antigravity IDE\n## Goal\nMigrate checkout.\n## Done\n- API rewritten.\n## Next\n1. Webhooks.\n"
+  },
+  ".github/copilot-instructions.md": {
+    "adapter": "copilot",
+    "sources": [
+      ".context/AGENTS.md",
+      ".context/memory/decisions.md",
+      ".context/memory/handoff.md"
+    ],
+    "degraded": null,
+    "content": "<!-- ctxsync: generated from .context/AGENTS.md, .context/memory/decisions.md, .context/memory/handoff.md — edit the source, then run `npx ctxsync sync` -->\n\n# App\n\n<!-- ctxsync:section handoff -->\n## Current Handoff\n\n# Handoff · updated 2026-11-29 18:40 · Antigravity IDE\n## Goal\nMigrate checkout.\n## Done\n- API rewritten.\n## Next\n1. Webhooks.\n<!-- /ctxsync:section -->\n\n<!-- ctxsync:section decisions -->\n## Project Memory\n\nBefore architectural decisions or selecting libraries, read `.context/memory/decisions.md` or call `memory_search`.\n<!-- /ctxsync:section -->\n"
+  },
+  "AGENTS.md": {
+    "adapter": "agents-md",
+    "sources": [
+      ".context/AGENTS.md"
+    ],
+    "degraded": null,
+    "content": "<!-- ctxsync: generated from .context/AGENTS.md — edit the source, then run `npx ctxsync sync` -->\n\n# App\n"
+  },
+  "CLAUDE.md": {
+    "adapter": "claude",
+    "sources": [
+      ".context/AGENTS.md",
+      ".context/memory/decisions.md",
+      ".context/memory/handoff.md"
+    ],
+    "degraded": null,
+    "content": "<!-- ctxsync: generated from .context/AGENTS.md, .context/memory/decisions.md, .context/memory/handoff.md — edit the source, then run `npx ctxsync sync` -->\n\n@AGENTS.md\n\n@.context/memory/handoff.md\n\n## Project Memory\n\nBefore architectural decisions or choosing libraries, read `.context/memory/decisions.md` or call `memory_search`.\n"
+  }
+}

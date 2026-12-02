@@ -1,0 +1,126 @@
+{
+  ".agents/rules/database.md": {
+    "adapter": "antigravity",
+    "sources": [
+      ".context/rules/database.md"
+    ],
+    "degraded": null,
+    "content": "---\ntrigger: glob\ndescription: Prisma and SQL rules\nglobs: \"prisma/**/*.prisma, migrations/**/*.sql\"\n---\n<!-- ctxsync: generated from .context/rules/database.md — edit the source, then run `npx ctxsync sync` -->\n\n- Store money as integer cents (`Int`), never `Float`.\n"
+  },
+  ".agents/rules/release.md": {
+    "adapter": "antigravity",
+    "sources": [
+      ".context/rules/release.md"
+    ],
+    "degraded": null,
+    "content": "---\ntrigger: manual\ndescription: Release checklist steps\n---\n<!-- ctxsync: generated from .context/rules/release.md — edit the source, then run `npx ctxsync sync` -->\n\nRun changelog update and tag `vX.Y.Z`.\n"
+  },
+  ".agents/rules/testing.md": {
+    "adapter": "antigravity",
+    "sources": [
+      ".context/rules/testing.md"
+    ],
+    "degraded": null,
+    "content": "---\ntrigger: model_decision\ndescription: When writing or modifying unit tests\n---\n<!-- ctxsync: generated from .context/rules/testing.md — edit the source, then run `npx ctxsync sync` -->\n\nAlways use vitest for unit tests.\n"
+  },
+  ".claude/context/release.md": {
+    "adapter": "claude",
+    "sources": [
+      ".context/rules/release.md"
+    ],
+    "degraded": "Claude Code has no manual rule trigger; emitted to .claude/context/release.md without auto-load",
+    "content": "<!-- ctxsync: generated from .context/rules/release.md — edit the source, then run `npx ctxsync sync` -->\n\nRun changelog update and tag `vX.Y.Z`.\n"
+  },
+  ".claude/context/testing.md": {
+    "adapter": "claude",
+    "sources": [
+      ".context/rules/testing.md"
+    ],
+    "degraded": "Claude Code has no model-decision trigger; emitted to .claude/context/testing.md with pointer in CLAUDE.md",
+    "content": "<!-- ctxsync: generated from .context/rules/testing.md — edit the source, then run `npx ctxsync sync` -->\n\nAlways use vitest for unit tests.\n"
+  },
+  ".claude/rules/database.md": {
+    "adapter": "claude",
+    "sources": [
+      ".context/rules/database.md"
+    ],
+    "degraded": null,
+    "content": "---\npaths:\n  - \"prisma/**/*.prisma\"\n  - \"migrations/**/*.sql\"\n---\n<!-- ctxsync: generated from .context/rules/database.md — edit the source, then run `npx ctxsync sync` -->\n\n- Store money as integer cents (`Int`), never `Float`.\n"
+  },
+  ".cursor/rules/database.mdc": {
+    "adapter": "cursor",
+    "sources": [
+      ".context/rules/database.md"
+    ],
+    "degraded": null,
+    "content": "---\ndescription: Prisma and SQL rules\nglobs: \"prisma/**/*.prisma,migrations/**/*.sql\"\nalwaysApply: false\n---\n<!-- ctxsync: generated from .context/rules/database.md — edit the source, then run `npx ctxsync sync` -->\n\n- Store money as integer cents (`Int`), never `Float`.\n"
+  },
+  ".cursor/rules/release.mdc": {
+    "adapter": "cursor",
+    "sources": [
+      ".context/rules/release.md"
+    ],
+    "degraded": null,
+    "content": "---\nalwaysApply: false\n---\n<!-- ctxsync: generated from .context/rules/release.md — edit the source, then run `npx ctxsync sync` -->\n\nRun changelog update and tag `vX.Y.Z`.\n"
+  },
+  ".cursor/rules/testing.mdc": {
+    "adapter": "cursor",
+    "sources": [
+      ".context/rules/testing.md"
+    ],
+    "degraded": null,
+    "content": "---\ndescription: When writing or modifying unit tests\nalwaysApply: false\n---\n<!-- ctxsync: generated from .context/rules/testing.md — edit the source, then run `npx ctxsync sync` -->\n\nAlways use vitest for unit tests.\n"
+  },
+  ".github/context/release.md": {
+    "adapter": "copilot",
+    "sources": [
+      ".context/rules/release.md"
+    ],
+    "degraded": "GitHub Copilot has no manual rule trigger; emitted to .github/context/release.md without auto-load",
+    "content": "<!-- ctxsync: generated from .context/rules/release.md — edit the source, then run `npx ctxsync sync` -->\n\nRun changelog update and tag `vX.Y.Z`.\n"
+  },
+  ".github/context/testing.md": {
+    "adapter": "copilot",
+    "sources": [
+      ".context/rules/testing.md"
+    ],
+    "degraded": "GitHub Copilot has no model-decision trigger; emitted to .github/context/testing.md with pointer in .github/copilot-instructions.md",
+    "content": "<!-- ctxsync: generated from .context/rules/testing.md — edit the source, then run `npx ctxsync sync` -->\n\nAlways use vitest for unit tests.\n"
+  },
+  ".github/copilot-instructions.md": {
+    "adapter": "copilot",
+    "sources": [
+      ".context/AGENTS.md",
+      ".context/rules/always-core.md",
+      ".context/rules/testing.md"
+    ],
+    "degraded": null,
+    "content": "<!-- ctxsync: generated from .context/AGENTS.md, .context/rules/always-core.md, .context/rules/testing.md — edit the source, then run `npx ctxsync sync` -->\n\n# Repo Rules\n\nFollow clean architecture.\n\n<!-- ctxsync:rule id=always-core description=\"Core coding rule\" -->\nAlways write strict TypeScript.\n<!-- /ctxsync:rule -->\n\n<!-- ctxsync:section auto-pointers -->\n## Contextual Rules (load on demand)\n\n- If When writing or modifying unit tests — read `.github/context/testing.md`.\n<!-- /ctxsync:section -->\n"
+  },
+  ".github/instructions/database.instructions.md": {
+    "adapter": "copilot",
+    "sources": [
+      ".context/rules/database.md"
+    ],
+    "degraded": null,
+    "content": "---\napplyTo: \"prisma/**/*.prisma,migrations/**/*.sql\"\n---\n<!-- ctxsync: generated from .context/rules/database.md — edit the source, then run `npx ctxsync sync` -->\n\n- Store money as integer cents (`Int`), never `Float`.\n"
+  },
+  "AGENTS.md": {
+    "adapter": "agents-md",
+    "sources": [
+      ".context/AGENTS.md",
+      ".context/rules/always-core.md"
+    ],
+    "degraded": null,
+    "content": "<!-- ctxsync: generated from .context/AGENTS.md, .context/rules/always-core.md — edit the source, then run `npx ctxsync sync` -->\n\n# Repo Rules\n\nFollow clean architecture.\n\n<!-- ctxsync:rule id=always-core description=\"Core coding rule\" -->\nAlways write strict TypeScript.\n<!-- /ctxsync:rule -->\n"
+  },
+  "CLAUDE.md": {
+    "adapter": "claude",
+    "sources": [
+      ".context/AGENTS.md",
+      ".context/rules/testing.md"
+    ],
+    "degraded": null,
+    "content": "<!-- ctxsync: generated from .context/AGENTS.md, .context/rules/testing.md — edit the source, then run `npx ctxsync sync` -->\n\n@AGENTS.md\n\n## Contextual Rules (load on demand)\n\n- If When writing or modifying unit tests — read `.claude/context/testing.md`.\n"
+  }
+}

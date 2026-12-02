@@ -1,0 +1,28 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "ag-context-sync",
+  "displayName": "Context Sync",
+  "version": "1.0.0",
+  "description": "One source for rules, skills and project memory, synced to Antigravity, Cursor, Claude Code and Copilot. Local, no telemetry.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Import the rules this repo already has into .context",
+    "Write a handoff of what we did today",
+    "Which rules apply to src/billing/invoice.ts?"
+  ],
+  "author": {
+    "name": "Sveta Morag",
+    "url": "https://github.com/svetamorag"
+  },
+  "repository": "https://github.com/svetamorag/agy-context-sync",
+  "license": "MIT",
+  "keywords": [
+    "rules",
+    "agents-md",
+    "cursor",
+    "claude-code",
+    "copilot",
+    "memory",
+    "handoff"
+  ]
+}

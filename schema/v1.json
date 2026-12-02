@@ -1,0 +1,117 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ag-context-sync.dev/schema/v1.json",
+  "title": "AG Context Sync Configuration (v1)",
+  "description": "Schema for .context/context.json controlling rule, skill, and memory synchronization across Antigravity, Cursor, Claude Code, GitHub Copilot, and AGENTS.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "Optional JSON Schema reference."
+    },
+    "targets": {
+      "type": "array",
+      "description": "Target adapters enabled for this repository.",
+      "items": {
+        "type": "string",
+        "enum": [
+          "antigravity",
+          "cursor",
+          "claude",
+          "copilot",
+          "agents-md",
+          "windsurf",
+          "codex"
+        ]
+      },
+      "uniqueItems": true,
+      "default": ["antigravity", "cursor", "claude", "copilot", "agents-md"]
+    },
+    "inlineAlwaysRules": {
+      "type": "boolean",
+      "description": "When true and agents-md is enabled, inline shared always-on rules into root AGENTS.md to avoid duplicating always-on token budgets across tools.",
+      "default": true
+    },
+    "memory": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "handoffInjectChars": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000,
+          "default": 2000,
+          "description": "Maximum number of characters from .context/memory/handoff.md injected on SessionStart."
+        },
+        "stopReminder": {
+          "type": "boolean",
+          "default": false,
+          "description": "When true, the Antigravity Stop hook reminds the agent once per conversation to update handoff.md after editing files."
+        }
+      }
+    },
+    "lint": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "maxAlwaysTokens": {
+          "type": "integer",
+          "minimum": 100,
+          "default": 8000,
+          "description": "Budget warning threshold (estimated tokens) for combined always-on rules (Antigravity hard budget is 20000 tokens including global rules)."
+        }
+      }
+    },
+    "gitignoreGenerated": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether generated files are intended to be gitignored (false recommended so teammates without Node/plugin still get generated rules)."
+    }
+  },
+  "$defs": {
+    "ruleFrontmatter": {
+      "type": "object",
+      "required": ["activation"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]{0,63}$",
+          "description": "kebab-case rule identifier (defaults to filename without .md)."
+        },
+        "activation": {
+          "type": "string",
+          "enum": ["always", "auto", "files", "manual"]
+        },
+        "description": {
+          "type": "string",
+          "description": "Single-line summary of when to apply the rule (required for auto and manual)."
+        },
+        "files": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "minItems": 1,
+          "description": "Repository-relative glob patterns (required for files activation)."
+        },
+        "targets": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "antigravity",
+              "cursor",
+              "claude",
+              "copilot",
+              "agents-md",
+              "windsurf",
+              "codex"
+            ]
+          },
+          "uniqueItems": true,
+          "description": "Optional subset of target adapters for this rule."
+        }
+      }
+    }
+  }
+}

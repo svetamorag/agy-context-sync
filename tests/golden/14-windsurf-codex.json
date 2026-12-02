@@ -1,0 +1,42 @@
+{
+  ".codex/context/db.md": {
+    "adapter": "codex",
+    "sources": [
+      ".context/rules/db.md"
+    ],
+    "degraded": "Codex has no scoped rule frontmatter; emitted to .codex/context/db.md with pointer",
+    "content": "<!-- ctxsync: generated from .context/rules/db.md — edit the source, then run `npx ctxsync sync` -->\n\nAlways add indexes.\n"
+  },
+  ".windsurf/rules/ctx-agents.md": {
+    "adapter": "windsurf",
+    "sources": [
+      ".context/AGENTS.md"
+    ],
+    "degraded": null,
+    "content": "---\ntrigger: always_on\n---\n<!-- ctxsync: generated from .context/AGENTS.md — edit the source, then run `npx ctxsync sync` -->\n\n# Common\n"
+  },
+  ".windsurf/rules/db.md": {
+    "adapter": "windsurf",
+    "sources": [
+      ".context/rules/db.md"
+    ],
+    "degraded": null,
+    "content": "---\ntrigger: glob\ndescription: DB conventions\nglobs: \"db/**/*.sql\"\n---\n<!-- ctxsync: generated from .context/rules/db.md — edit the source, then run `npx ctxsync sync` -->\n\nAlways add indexes.\n"
+  },
+  "AGENTS.md": {
+    "adapter": "agents-md",
+    "sources": [
+      ".context/AGENTS.md"
+    ],
+    "degraded": null,
+    "content": "<!-- ctxsync: generated from .context/AGENTS.md — edit the source, then run `npx ctxsync sync` -->\n\n# Common\n"
+  },
+  "AGENTS.override.md": {
+    "adapter": "codex",
+    "sources": [
+      ".context/rules/db.md"
+    ],
+    "degraded": null,
+    "content": "<!-- ctxsync: generated from .context/rules/db.md — edit the source, then run `npx ctxsync sync` -->\n\n- Files: db/**/*.sql — read `.codex/context/db.md`.\n"
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "name": "ctxsync",
+  "version": "1.0.0",
+  "description": "AG Context Sync — one source (.context/) for rules, skills, and project memory synced to Antigravity, Cursor, Claude Code, GitHub Copilot, and AGENTS.md. Local, deterministic, zero telemetry.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/svetamorag/agy-context-sync.git"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "bin": {
+    "ctxsync": "./dist/cli.mjs"
+  },
+  "main": "./dist/index.mjs",
+  "types": "./dist/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/index.mjs"
+    },
+    "./schema/v1.json": "./schema/v1.json"
+  },
+  "files": [
+    "dist/cli.mjs",
+    "dist/index.mjs",
+    "dist/types",
+    "schema/v1.json",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "node scripts/build.mjs",
+    "build:plugin": "node scripts/build.mjs --plugin-only",
+    "build:release": "node scripts/build.mjs --archive",
+    "validate:plugin": "agy plugin validate --strict ./dist/ag-context-sync",
+    "test": "npm run build && node --test tests/*.test.mjs",
+    "lint:code": "tsc --noEmit",
+    "check": "npm run typecheck && npm test && npm run validate:plugin"
+  },
+  "keywords": [
+    "antigravity",
+    "rules",
+    "skills",
+    "agents-md",
+    "cursor",
+    "claude-code",
+    "copilot",
+    "memory",
+    "handoff",
+    "mcp"
+  ],
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "esbuild": "^0.25.0",
+    "typescript": "^5.7.2"
+  }
+}

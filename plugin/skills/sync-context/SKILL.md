@@ -1,0 +1,32 @@
+---
+name: sync-context
+description: >-
+  Inspect .context/ synchronization status, check for drift or degraded rules,
+  import existing IDE rules, and apply updates across Antigravity, Cursor,
+  Claude Code, GitHub Copilot, and AGENTS.md after user confirmation.
+---
+
+# Sync Project Context (`/sync-context`)
+
+Use this skill when the user wants to inspect, initialize, import, or synchronize shared project rules, skills, and memory across IDEs.
+
+## Workflow
+
+1. **Check current status**:
+   - Call `context_status` via MCP.
+   - If `.context/` does **not** exist yet:
+     - Ask whether the user wants to import existing rules (`npx ctxsync import`) or initialize a fresh `.context/` (`npx ctxsync init`).
+     - Explain that `import` preserves originals until the user confirms the first `npx ctxsync sync --yes`.
+
+2. **Preview the sync plan**:
+   - Call `context_sync` with `apply: false`.
+   - Show the user:
+     - Files to create, update, or delete
+     - Any conflicts (manual edits in generated files — suggest `npx ctxsync adopt <file>` to keep the edit, or `--force` to overwrite)
+     - Any degraded rules (e.g. `auto` or `manual` rules in Claude Code / Copilot)
+     - Any lint errors or `maxAlwaysTokens` warnings from `context_status`.
+
+3. **Apply after approval**:
+   - Wait for the user's explicit confirmation.
+   - Call `context_sync` with `apply: true` (pass `yes: true` if replacing pre-existing unmanaged target files after import).
+   - Report the written/deleted files and remind the user to commit `.context/` and generated files together (or configure CI with `npx --yes ctxsync@1 sync --check`).
