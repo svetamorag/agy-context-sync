@@ -84,13 +84,18 @@ function buildClaudeCodePlugin(pkg, bundledCtxSyncPath) {
     displayName: "Context Sync",
     version: pkg.version,
     description:
-      "One source (.context/) for rules, skills, and project memory synced to Claude Code, Antigravity, Cursor, Codex, Copilot, and Windsurf.",
+      "One source (.context/) for rules, skills, and project memory synced to Claude Code, Antigravity, Cursor, Codex, Grok Build, Copilot, and Windsurf.",
     author: { name: "Sveta Morag", url: "https://github.com/svetamorag" },
     repository: "https://github.com/svetamorag/agy-context-sync",
     license: "MIT",
-    mcpServers: ".mcp.json",
-    hooks: "hooks/hooks.json",
+    mcpServers: "./.mcp.json",
+    hooks: "./hooks/hooks.json",
   });
+
+  const iconSrc = path.join(PLUGIN_SRC, "assets", "icon.png");
+  if (fs.existsSync(iconSrc)) {
+    fs.copyFileSync(iconSrc, path.join(out, ".claude-plugin", "icon.png"));
+  }
 
   writeJson(path.join(out, ".mcp.json"), {
     mcpServers: {
@@ -156,7 +161,26 @@ function buildClaudeCodePlugin(pkg, bundledCtxSyncPath) {
   copyScripts(path.join(out, "scripts"), bundledCtxSyncPath);
   writeText(
     path.join(out, "README.md"),
-    `# Context Sync — Claude Code Plugin\n\nLoad directly with:\n\n\`\`\`bash\nclaude --plugin-dir ./dist/claude-code-plugin\n\`\`\`\n\nOr install automatically via \`ctxsync install claude\`.\n`,
+    `# Context Sync — Claude Code Plugin
+
+Keep one plain-Markdown source of truth (\`.context/\`) for repository coding rules, Agent Skills, and project memory, and compile it deterministically into \`CLAUDE.md\`, \`.claude/rules/\`, \`AGENTS.md\`, \`.agents/\`, \`.cursor/rules/\`, \`.grok/\`, and \`.github/\` without drift.
+
+## What Is Included
+
+- **MCP server (\`ctx\`)**: Exposes 8 local stdio tools (\`context_status\`, \`context_sync\`, \`context_export\`, \`rules_add\`, \`rules_explain\`, \`memory_add_decision\`, \`memory_handoff\`, \`memory_search\`).
+- **Skills / slash commands**: \`/handoff\`, \`/remember\`, \`/sync-context\`, and \`/export-context\`.
+- **Lifecycle hooks**: \`SessionStart\` injects recent handoff notes, \`PreToolUse\` blocks accidental edits to generated files, \`PostToolUse\` auto-syncs targets when \`.context/\` changes, and optional \`Stop\` reminds you to update \`handoff.md\`.
+
+## Setup & Usage
+
+Requires Node.js >= 20 on \`PATH\`. Load directly with:
+
+\`\`\`bash
+claude --plugin-dir ~/.claude/plugins/ag-context-sync
+\`\`\`
+
+Or install automatically via \`npx ctxsync install claude\` (global) or \`npx ctxsync install claude --project\` (repo-local).
+`,
   );
   return out;
 }

@@ -136,12 +136,7 @@ if command -v claude >/dev/null 2>&1; then
     if claude plugin validate "$PLUGIN_DIR" >/dev/null 2>&1; then
       record_pass "claude" "claude plugin validate passed for $PLUGIN_DIR"
     else
-      # Fallback if this claude version doesn't have `plugin validate`
-      if [ -f "$PLUGIN_DIR/.claude-plugin/plugin.json" ]; then
-        record_pass "claude" "plugin manifest present at $PLUGIN_DIR/.claude-plugin/plugin.json"
-      else
-        record_fail "claude" "plugin manifest missing"
-      fi
+      record_fail "claude" "claude plugin validate failed for $PLUGIN_DIR"
     fi
   else
     record_fail "claude" "$PLUGIN_DIR not installed (run ctxsync install claude)"
