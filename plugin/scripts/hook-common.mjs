@@ -49,8 +49,10 @@ export function extractTargetFile(ev) {
   const candidates = [
     ev?.toolCall?.args?.TargetFile,
     ev?.toolCall?.args?.targetFile,
+    ev?.toolCall?.args?.Path,
     ev?.toolCall?.args?.path,
     ev?.tool_input?.file_path,
+    ev?.tool_input?.Path,
     ev?.tool_input?.path,
     ev?.tool_input?.target_file,
     ev?.tool_info?.file_path,

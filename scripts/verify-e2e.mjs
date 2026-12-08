@@ -297,34 +297,83 @@ function main() {
       record("windsurf", "pre_write_code guard exits 2 on generated file", true);
     }
 
-    // --- AUTO-SYNC ROUNDTRIP VIA HOOK ---
-    {
+    // --- AUTO-SYNC ROUNDTRIP VIA POST-EDIT HOOK FOR EVERY HARNESS ---
+    const postHookTests = [
+      {
+        harness: "antigravity",
+        cmd: JSON.parse(
+          fs.readFileSync(
+            path.join(home, ".gemini", "config", "plugins", "code-agents-context-sync", "hooks.json"),
+            "utf8",
+          ),
+        )["context-sync"].PostToolUse[0].hooks[0].command,
+        cwd: path.join(home, ".gemini", "config", "plugins", "code-agents-context-sync"),
+        payload: { workspacePaths: [repo], toolCall: { args: { Path: path.join(repo, ".context/rules/api.md") } } },
+      },
+      {
+        harness: "claude",
+        cmd: JSON.parse(
+          fs.readFileSync(
+            path.join(home, ".claude", "plugins", "code-agents-context-sync", "hooks", "hooks.json"),
+            "utf8",
+          ),
+        ).hooks.PostToolUse[0].hooks[0].command.replace(
+          "${CLAUDE_PLUGIN_ROOT}",
+          path.join(home, ".claude", "plugins", "code-agents-context-sync"),
+        ),
+        cwd: repo,
+        payload: { hook_event_name: "PostToolUse", cwd: repo, tool_input: { file_path: path.join(repo, ".context/rules/api.md") } },
+      },
+      {
+        harness: "codex",
+        cmd: JSON.parse(fs.readFileSync(path.join(home, ".codex", "hooks.json"), "utf8")).hooks.PostToolUse[0].hooks[0].command,
+        cwd: repo,
+        payload: { hook_event_name: "PostToolUse", cwd: repo, tool_input: { file_path: path.join(repo, ".context/rules/api.md") } },
+      },
+      {
+        harness: "grok",
+        cmd: JSON.parse(fs.readFileSync(path.join(home, ".grok", "hooks", "hooks.json"), "utf8")).hooks.PostToolUse[0].hooks[0].command,
+        cwd: repo,
+        payload: { hook_event_name: "PostToolUse", cwd: repo, tool_input: { file_path: path.join(repo, ".context/rules/api.md") } },
+      },
+      {
+        harness: "cursor",
+        cmd: JSON.parse(fs.readFileSync(path.join(home, ".cursor", "hooks.json"), "utf8")).hooks.afterFileEdit[0].command,
+        cwd: repo,
+        payload: { workspace_roots: [repo], file_path: path.join(repo, ".context/rules/api.md") },
+      },
+      {
+        harness: "copilot",
+        cmd: JSON.parse(fs.readFileSync(path.join(repo, ".github", "hooks", "ctxsync.json"), "utf8")).hooks.postToolUse[0].bash,
+        cwd: repo,
+        payload: { cwd: repo, file_path: path.join(repo, ".context/rules/api.md") },
+      },
+      {
+        harness: "windsurf",
+        cmd: JSON.parse(fs.readFileSync(path.join(home, ".codeium", "windsurf", "hooks.json"), "utf8")).hooks.post_write_code[0].command,
+        cwd: repo,
+        payload: { agent_action_name: "post_write_code", tool_info: { file_path: path.join(repo, ".context/rules/api.md") } },
+      },
+    ];
+
+    let version = 2;
+    for (const t of postHookTests) {
+      const marker = `(v${version++})`;
       fs.writeFileSync(
         path.join(repo, ".context", "rules", "api.md"),
-        '---\nid: api\nactivation: files\nfiles: ["src/api/**"]\n---\n\nValidate all inputs (v2).\n',
+        `---\nid: api\nactivation: files\nfiles: ["src/api/**"]\n---\n\nValidate all inputs ${marker}.\n`,
       );
-      const grokHooks = JSON.parse(
-        fs.readFileSync(path.join(home, ".grok", "hooks", "hooks.json"), "utf8"),
-      ).hooks;
-      const postCmd = grokHooks.PostToolUse[0].hooks[0].command;
-      const postRes = runShell(postCmd, {
-        cwd: repo,
-        input: JSON.stringify({
-          hook_event_name: "PostToolUse",
-          cwd: repo,
-          tool_input: { file_path: path.join(repo, ".context/rules/api.md") },
-        }),
-      });
-      assert.equal(postRes.status, 0);
+      const postRes = runShell(t.cmd, { cwd: t.cwd, input: JSON.stringify(t.payload) });
+      assert.equal(postRes.status, 0, `[${t.harness}] post-edit hook exited ${postRes.status}`);
       assert.ok(
-        fs.readFileSync(path.join(repo, ".cursor/rules/api.mdc"), "utf8").includes("(v2)"),
-        "PostToolUse hook should propagate .context/ edit to .cursor/rules/api.mdc",
+        fs.readFileSync(path.join(repo, ".cursor/rules/api.mdc"), "utf8").includes(marker),
+        `[${t.harness}] post-edit hook should propagate ${marker} to .cursor/rules/api.mdc`,
       );
       assert.ok(
-        fs.readFileSync(path.join(repo, ".grok/context/api.md"), "utf8").includes("(v2)"),
-        "PostToolUse hook should propagate .context/ edit to .grok/context/api.md",
+        fs.readFileSync(path.join(repo, ".grok/context/api.md"), "utf8").includes(marker),
+        `[${t.harness}] post-edit hook should propagate ${marker} to .grok/context/api.md`,
       );
-      record("all", "PostToolUse hook auto-syncs .context/ edits across all targets", true);
+      record(t.harness, `post-edit hook auto-syncs .context/ edits (${marker})`, true);
     }
 
     console.log(`\nAll ${results.length} config-driven E2E checks passed across all 7 harnesses!`);

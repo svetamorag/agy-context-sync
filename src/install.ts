@@ -213,17 +213,29 @@ function upsertCodexToml(
   tomlPath: string,
   ctxsyncScriptPath: string,
   dryRun: boolean,
+  enableHooksFeature = false,
 ): void {
   const escaped = ctxsyncScriptPath.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
-  const block = [
-    TOML_START,
+  let content = fs.existsSync(tomlPath) ? fs.readFileSync(tomlPath, "utf8") : "";
+
+  const lines = [TOML_START];
+  // Only add [features] hooks = true if requested and not already declared outside our managed block
+  const outsideBlock =
+    content.includes(TOML_START) && content.includes(TOML_END)
+      ? content.slice(0, content.indexOf(TOML_START)) +
+        content.slice(content.indexOf(TOML_END) + TOML_END.length)
+      : content;
+  if (enableHooksFeature && !/^\s*\[features\]/m.test(outsideBlock)) {
+    lines.push("[features]", "hooks = true", "");
+  }
+  lines.push(
     "[mcp_servers.ctx]",
     'command = "node"',
     `args = ["${escaped}", "mcp"]`,
     TOML_END,
-  ].join("\n");
+  );
+  const block = lines.join("\n");
 
-  let content = fs.existsSync(tomlPath) ? fs.readFileSync(tomlPath, "utf8") : "";
   const startIdx = content.indexOf(TOML_START);
   const endIdx = content.indexOf(TOML_END);
   if (startIdx !== -1 && endIdx !== -1 && endIdx > startIdx) {
@@ -452,10 +464,10 @@ function installSingleHarness(
       installedPaths.push(hooksPath);
 
       const tomlPath = path.join(base, "config.toml");
-      upsertCodexToml(tomlPath, path.join(scriptsDir, "ctxsync.mjs"), dryRun);
+      upsertCodexToml(tomlPath, path.join(scriptsDir, "ctxsync.mjs"), dryRun, true);
       installedPaths.push(tomlPath);
       notes.push(
-        "Configured Codex plugin, skills, hooks.json, and [mcp_servers.ctx] in config.toml. Enable `[features] hooks = true` if not already set.",
+        "Configured Codex plugin, skills, hooks.json, [features] hooks = true, and [mcp_servers.ctx] in config.toml.",
       );
       break;
     }

@@ -18,6 +18,7 @@ import {
 import { applySyncPlan, computeSyncPlan, syncRepo } from "./plan.js";
 import { detectSecrets } from "./secrets.js";
 import { ACTIVATION_MODES, type ActivationMode, type TargetId } from "./types.js";
+import { watchContext } from "./watch.js";
 
 const SERVER_NAME = "code-agents-context-sync";
 const SERVER_VERSION = "1.0.0";
@@ -653,9 +654,42 @@ export function handleMcpMessage(msg: JsonRpcRequest): JsonRpcResponse | null {
 
 /**
  * Start the stdio JSON-RPC 2.0 MCP server (newline-delimited framing per MCP spec).
+ * Automatically watches `.context/` in the background (fail-open) so saving any file
+ * in `.context/` from any IDE or harness re-syncs all targets without extra setup.
  */
 export function startMcpStdioServer(): void {
   let buffer = "";
+  const watchers = new Map<string, { close: () => void }>();
+
+  const ensureWatching = (candidatePath?: string) => {
+    if (process.env.CTXSYNC_DISABLE_WATCH === "1") return;
+    try {
+      const start =
+        candidatePath && candidatePath.trim()
+          ? candidatePath.trim()
+          : process.env.WORKSPACE_ROOT || process.cwd();
+      const root = findContextRoot(start);
+      if (!root || watchers.has(root)) return;
+      const handle = watchContext(root, { unref: true });
+      watchers.set(root, handle);
+    } catch {
+      // Fail-open: never disrupt MCP server if fs.watch is unavailable
+    }
+  };
+
+  const closeWatchers = () => {
+    for (const handle of watchers.values()) {
+      try {
+        handle.close();
+      } catch {
+        // Ignore close errors
+      }
+    }
+    watchers.clear();
+  };
+
+  // Watch the active workspace's .context/ automatically on startup
+  ensureWatching();
 
   const writeResponse = (resp: JsonRpcResponse) => {
     process.stdout.write(JSON.stringify(resp) + "\n");
@@ -674,6 +708,10 @@ export function startMcpStdioServer(): void {
         error: { code: -32700, message: "Parse error" },
       });
       return;
+    }
+    const toolArgs = parsed.params?.arguments as Record<string, unknown> | undefined;
+    if (typeof toolArgs?.workspacePath === "string") {
+      ensureWatching(toolArgs.workspacePath);
     }
     const resp = handleMcpMessage(parsed);
     if (resp) {
@@ -696,5 +734,6 @@ export function startMcpStdioServer(): void {
     if (buffer.trim()) {
       processLine(buffer);
     }
+    closeWatchers();
   });
 }

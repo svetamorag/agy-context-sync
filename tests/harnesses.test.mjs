@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import * as fs from "node:fs";
 import * as path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -277,6 +277,7 @@ describe("Multi-Harness Native Plugin Bundles & Installer", () => {
       const codexToml = fs.readFileSync(path.join(home, ".codex/config.toml"), "utf8");
       assert.ok(codexToml.includes('model = "o3"'), "Existing Codex model setting preserved");
       assert.ok(codexToml.includes("[mcp_servers.existing]"), "Existing Codex MCP preserved");
+      assert.ok(codexToml.includes("[features]\nhooks = true"), "Codex hooks feature enabled automatically");
       assert.ok(codexToml.includes("[mcp_servers.ctx]"), "ctx MCP added to Codex config.toml");
 
       const grokToml = fs.readFileSync(path.join(home, ".grok/config.toml"), "utf8");
@@ -316,6 +317,61 @@ describe("Multi-Harness Native Plugin Bundles & Installer", () => {
     } finally {
       fs.rmSync(repo, { recursive: true, force: true });
       fs.rmSync(home, { recursive: true, force: true });
+    }
+  });
+
+  it("MCP server automatically re-syncs all targets when a human saves a file in .context/ (default config)", async () => {
+    const dir = createTempRepo("ctxsync-mcp-autosync-");
+    try {
+      writeFiles(dir, {
+        ".context/context.json": JSON.stringify({
+          targets: ["antigravity", "cursor", "claude", "copilot", "grok", "windsurf", "codex", "agents-md"],
+        }),
+        ".context/rules/api.md":
+          '---\nid: api\nactivation: files\nfiles: ["src/api/**"]\n---\n\nOriginal rule v1.\n',
+      });
+      syncRepo(dir);
+
+      const mcpScript = path.join(DIST_DIR, "code-agents-context-sync/scripts/ctxsync.mjs");
+      const child = spawn(process.execPath, [mcpScript, "mcp"], {
+        cwd: dir,
+        stdio: ["pipe", "pipe", "pipe"],
+      });
+
+      try {
+        // Give fs.watch a moment to attach
+        await new Promise((r) => setTimeout(r, 150));
+
+        // Simulate human editor save directly to .context/rules/api.md
+        writeFiles(dir, {
+          ".context/rules/api.md":
+            '---\nid: api\nactivation: files\nfiles: ["src/api/**"]\n---\n\nSaved by human v2.\n',
+        });
+
+        // Poll up to 2s for automatic debounced re-sync
+        const deadline = Date.now() + 2000;
+        let synced = false;
+        while (Date.now() < deadline) {
+          const cursorContent = fs.readFileSync(path.join(dir, ".cursor/rules/api.mdc"), "utf8");
+          const claudeContent = fs.readFileSync(path.join(dir, ".claude/rules/api.md"), "utf8");
+          const grokContent = fs.readFileSync(path.join(dir, ".grok/context/api.md"), "utf8");
+          if (
+            cursorContent.includes("Saved by human v2.") &&
+            claudeContent.includes("Saved by human v2.") &&
+            grokContent.includes("Saved by human v2.")
+          ) {
+            synced = true;
+            break;
+          }
+          await new Promise((r) => setTimeout(r, 75));
+        }
+        assert.ok(synced, "Running MCP server should auto-sync all targets when .context/ is saved");
+      } finally {
+        child.stdin.end();
+        child.kill();
+      }
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
     }
   });
 });

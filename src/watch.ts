@@ -1,18 +1,22 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
+import { findUnresolvedMergeConflicts } from "./conflicts.js";
+import { loadContextModel } from "./model.js";
 import { CONTEXT_DIR_NAME } from "./paths.js";
 import { syncRepo } from "./plan.js";
 
 export interface WatchOptions {
   debounceMs?: number;
   yes?: boolean;
+  unref?: boolean;
   onSync?: (summary: string) => void;
   onError?: (err: Error) => void;
 }
 
 /**
  * Watch `.context/` for edits and automatically re-run `syncRepo`
- * (useful for editors without native lifecycle hooks, e.g. Cursor / Copilot).
+ * whenever any source file in `.context/` is saved (works for human editor saves
+ * across every IDE/harness as well as agent edits).
  */
 export function watchContext(
   repoRoot: string,
@@ -32,6 +36,10 @@ export function watchContext(
     if (syncing) return;
     syncing = true;
     try {
+      const conflicts = findUnresolvedMergeConflicts(loadContextModel(resolvedRoot));
+      if (conflicts.length > 0) {
+        return;
+      }
       const res = syncRepo(resolvedRoot, { yes: options.yes });
       const msg = `Synced: ${res.written.length} written, ${res.deleted.length} deleted, ${res.skippedConflicts.length} conflicts`;
       options.onSync?.(msg);
@@ -49,7 +57,18 @@ export function watchContext(
     if (norm === ".sync-lock.json" || norm.includes(".ctxsync.tmp.")) return;
     if (timer) clearTimeout(timer);
     timer = setTimeout(triggerSync, debounceMs);
+    if (options.unref && typeof timer.unref === "function") {
+      timer.unref();
+    }
   });
+
+  watcher.on("error", (err) => {
+    options.onError?.(err instanceof Error ? err : new Error(String(err)));
+  });
+
+  if (options.unref && typeof watcher.unref === "function") {
+    watcher.unref();
+  }
 
   return {
     close: () => {
