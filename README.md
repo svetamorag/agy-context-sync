@@ -8,8 +8,6 @@
 
 Local-first · Zero runtime dependencies · Zero network calls · Zero telemetry · MIT licensed.
 
-> New here? Read **[One `.context/`, every harness](./ARTICLE.md)** for the full story of how mixed-tool engineering teams keep AI rules aligned without forcing everyone onto one editor.
-
 ---
 
 ## See It in 10 Seconds
@@ -115,5 +113,4 @@ Install once globally and it activates in every repo with `.context/` (silent ev
 ## Documentation
 
 - **[Complete Reference (`docs/reference.md`)](./docs/reference.md)** — all CLI commands & flags, slash commands (`/handoff`, `/remember`, `/sync-context`, `/export-context`), 8 MCP tools, hooks, programmatic TypeScript API, and npm scripts.
-- **[Overview Article (`ARTICLE.md`)](./ARTICLE.md)** — *One `.context/`, every harness*: mixed-team workflows, global vs. repo-local installs, and working with teammates who don't install the plugin.
 - **[Design Document (RU)](./docs/design-doc-ru.pdf)** — original architecture specification.
