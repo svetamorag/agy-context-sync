@@ -199,7 +199,7 @@ describe("Multi-Harness Native Plugin Bundles & Installer", () => {
     }
   });
 
-  it("Grok Build adapter & hooks: renders .grok/GROK.md, .grok/context/, .grok/skills/ and guards generated files", () => {
+  it("Grok Build adapter & hooks: renders .grok/rules/ctx-grok.md, .grok/context/, .grok/skills/ and guards generated files", () => {
     const dir = createTempRepo("ctxsync-grok-adapter-");
     try {
       writeFiles(dir, {
@@ -215,7 +215,7 @@ describe("Multi-Harness Native Plugin Bundles & Installer", () => {
       });
       syncRepo(dir);
 
-      const grokMd = fs.readFileSync(path.join(dir, ".grok/GROK.md"), "utf8");
+      const grokMd = fs.readFileSync(path.join(dir, ".grok/rules/ctx-grok.md"), "utf8");
       assert.ok(grokMd.includes(".grok/context/db.md"));
       assert.ok(grokMd.includes("grok inspect"));
       assert.ok(fs.existsSync(path.join(dir, ".grok/context/db.md")));
@@ -226,7 +226,7 @@ describe("Multi-Harness Native Plugin Bundles & Installer", () => {
         hook_event_name: "PreToolUse",
         cwd: dir,
         tool_name: "Edit",
-        tool_input: { file_path: path.join(dir, ".grok/GROK.md") },
+        tool_input: { file_path: path.join(dir, ".grok/rules/ctx-grok.md") },
       });
       assert.equal(denyRes.status, 0);
       assert.equal(JSON.parse(denyRes.stdout).hookSpecificOutput.permissionDecision, "deny");

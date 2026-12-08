@@ -12,8 +12,8 @@ import {
 
 /**
  * xAI Grok Build (`grok` CLI) adapter.
- * Grok natively reads root `AGENTS.md` (plus `CLAUDE.md` / `.claude/rules/`),
- * `.grok/GROK.md`, and `.grok/skills/<name>/`.
+ * Grok Build natively reads root `AGENTS.md` (root down to CWD), flat plain-Markdown
+ * rules in `.grok/rules/*.md`, and skills in `.grok/skills/<name>/`.
  */
 export const grokAdapter: Adapter = {
   id: "grok",
@@ -60,7 +60,7 @@ export const grokAdapter: Adapter = {
                 body: rule.body,
               }),
               sourceIds: [rule.sourcePath],
-              degraded: `Grok has no native scoped rule frontmatter; emitted to .grok/context/${rule.id}.md with pointer`,
+              degraded: `Grok Build strips frontmatter in .grok/rules/*.md; emitted to .grok/context/${rule.id}.md with pointer`,
             },
             this.id,
           ),
@@ -92,7 +92,7 @@ export const grokAdapter: Adapter = {
       out.push(
         finalizeGeneratedFile(
           {
-            path: ".grok/GROK.md",
+            path: ".grok/rules/ctx-grok.md",
             content: renderMarkdownWithMarker({
               sources,
               body: sections.join("\n\n"),
@@ -116,29 +116,36 @@ export const grokAdapter: Adapter = {
     const { content, sources } = stripMarker(fs.readFileSync(abs, "utf8"));
     const body = content.trim();
     if (!body) return [];
+    const baseName = path.basename(repoRelPath, ".md");
     return [
       {
-        id: "grok-instructions",
+        id: baseName === "ctx-grok" ? "grok-instructions" : baseName,
         activation: "always",
         body,
         fromAdapter: "grok",
         originPath: repoRelPath,
-        isRootInstructions: true,
+        isRootInstructions: baseName === "ctx-grok",
         markerSources: sources,
       },
     ];
   },
 
   parse(repoRoot: string): ImportedRule[] {
-    if (fs.existsSync(path.join(repoRoot, ".grok", "GROK.md"))) {
-      return this.parseFile!(repoRoot, ".grok/GROK.md");
+    const rulesDir = path.join(repoRoot, ".grok", "rules");
+    if (!fs.existsSync(rulesDir) || !fs.statSync(rulesDir).isDirectory()) return [];
+    const imported: ImportedRule[] = [];
+    for (const entry of fs.readdirSync(rulesDir).sort()) {
+      if (!entry.endsWith(".md")) continue;
+      const full = path.join(rulesDir, entry);
+      if (!fs.statSync(full).isFile()) continue;
+      imported.push(...this.parseFile!(repoRoot, `.grok/rules/${entry}`));
     }
-    return [];
+    return imported;
   },
 
   owns(filePath: string): boolean {
     return (
-      filePath === ".grok/GROK.md" ||
+      (filePath.startsWith(".grok/rules/") && filePath.endsWith(".md")) ||
       (filePath.startsWith(".grok/context/") && filePath.endsWith(".md")) ||
       filePath.startsWith(".grok/skills/")
     );

@@ -85,7 +85,7 @@ function describeRuleForTarget(
           : target === "codex"
             ? `Degraded: pointer in AGENTS.override.md -> .codex/context/${rule.id}.md`
             : target === "grok"
-              ? `Degraded: pointer in .grok/GROK.md -> .grok/context/${rule.id}.md`
+              ? `Degraded: pointer in .grok/rules/ctx-grok.md -> .grok/context/${rule.id}.md`
               : undefined;
     return {
       active: false,

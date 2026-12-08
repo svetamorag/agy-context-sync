@@ -56,7 +56,6 @@ const REPO_SINGLE_FILES = [
   ".github/copilot-instructions.md",
   ".mcp.json",
   ".vscode/mcp.json",
-  ".grok/GROK.md",
   ".grok/config.toml",
 ];
 
@@ -72,6 +71,7 @@ const REPO_DIRS = [
   ".github/context",
   ".windsurf/rules",
   ".codex/context",
+  ".grok/rules",
   ".grok/context",
   ".grok/skills",
 ];

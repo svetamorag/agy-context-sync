@@ -33,7 +33,7 @@ Run `ctxsync sync --yes` (or let the plugin's `PostToolUse` hook run it automati
   create  .claude/rules/database.md              # Claude Code (paths: [...])
   create  .cursor/rules/database.mdc             # Cursor (globs + alwaysApply)
   create  .github/instructions/database.instructions.md  # GitHub Copilot (applyTo)
-  create  .grok/GROK.md + .grok/context/database.md      # xAI Grok Build (opt-in)
+  create  .grok/rules/ctx-grok.md + .grok/context/database.md  # xAI Grok Build (opt-in)
   create  .codex/context/database.md             # OpenAI Codex CLI (opt-in)
   create  .windsurf/rules/database.md            # Windsurf Cascade (opt-in)
 ```
@@ -124,7 +124,7 @@ Install once globally and it activates in every repo with `.context/` (silent ev
 | **Antigravity** | `AGENTS.md`, `.agents/rules/*.md`, `.agents/skills/` | `dist/code-agents-context-sync/` (`agy plugin validate --strict` ✔) |
 | **Claude Code** | `CLAUDE.md` (`@AGENTS.md`), `.claude/rules/`, `.claude/skills/` | `dist/claude-code-plugin/` (`claude plugin validate --profile directory` ✔) |
 | **OpenAI Codex CLI** | `AGENTS.md`, `AGENTS.override.md`, `.codex/context/` *(opt-in)* | `dist/codex-plugin/` (`codex mcp list` ✔) |
-| **xAI Grok Build** | `AGENTS.md`, `.grok/GROK.md`, `.grok/context/`, `.grok/skills/` *(opt-in)* | `dist/grok-plugin/` |
+| **xAI Grok Build** | `AGENTS.md`, `.grok/rules/*.md`, `.grok/context/`, `.grok/skills/` *(opt-in)* | `dist/grok-plugin/` |
 | **Cursor** | `AGENTS.md`, `.cursor/rules/**/*.mdc` | `dist/cursor-plugin/` |
 | **GitHub Copilot / VS Code** | `AGENTS.md`, `.github/copilot-instructions.md`, `.github/instructions/*.instructions.md` | `dist/copilot-bundle/` |
 | **Windsurf** | `.windsurf/rules/*.md` *(opt-in)* | `dist/windsurf-bundle/` |

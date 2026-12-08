@@ -229,11 +229,11 @@ function main() {
         input: JSON.stringify({
           hook_event_name: "PreToolUse",
           cwd: repo,
-          tool_input: { file_path: path.join(repo, ".grok/GROK.md") },
+          tool_input: { file_path: path.join(repo, ".grok/rules/ctx-grok.md") },
         }),
       });
       assert.equal(JSON.parse(deny.stdout).hookSpecificOutput.permissionDecision, "deny");
-      record("grok", "PreToolUse guard blocks generated .grok/GROK.md", true);
+      record("grok", "PreToolUse guard blocks generated .grok/rules/ctx-grok.md", true);
     }
 
     // --- CURSOR ---
