@@ -112,7 +112,7 @@ check_file_has() {
 check_file_has "AGENTS.md" "$CANARY_TOKEN"
 check_file_has "CLAUDE.md" "@AGENTS.md"
 check_file_has ".github/copilot-instructions.md" "$CANARY_TOKEN"
-check_file_has ".windsurf/rules/ctx-agents.md" "$CANARY_TOKEN"
+check_file_has ".windsurf/rules/canary.md" "$CANARY_TOKEN"
 check_file_has ".agents/skills/canary-check/SKILL.md" "$CANARY_TOKEN"
 check_file_has ".claude/skills/canary-check/SKILL.md" "$CANARY_TOKEN"
 check_file_has ".grok/skills/canary-check/SKILL.md" "$CANARY_TOKEN"
