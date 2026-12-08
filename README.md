@@ -54,16 +54,37 @@ npm ci && npm run build && npm link
 
 *(Or download a prebuilt harness archive from GitHub Releases—each bundle is self-contained and requires no `npm install`.)*
 
-### 2. Initialize or import in your repository
+### 2. Opt a repository in (`init` or `import`) and choose targets
+
+Installing the plugin never creates `.context/` automatically—it stays silent in repos you don't opt in. To set up a repository:
 
 ```bash
 cd /path/to/your-project
-ctxsync import        # pulls in existing AGENTS.md, CLAUDE.md, .cursor/rules/, .agents/, .github/
-                      # (or `ctxsync init` on a new repo)
-ctxsync sync --yes    # generates native files for all enabled harnesses
+
+# New repo (no AI rules yet):
+ctxsync init
+
+# Existing repo (already has AGENTS.md, CLAUDE.md, .cursor/rules/, .agents/, .github/):
+ctxsync import
 ```
 
-Commit `.context/` and the generated files together. Even teammates who **never install the plugin** (or don't have Node.js) receive up-to-date rules, skills, and handoffs on `git pull`.
+Edit **`.context/context.json`** to choose which harnesses to generate for (5 are enabled by default; add `codex`, `grok`, or `windsurf` as needed):
+
+```json
+{
+  "targets": ["antigravity", "cursor", "claude", "copilot", "agents-md", "codex", "grok", "windsurf"]
+}
+```
+
+Then compile and commit `.context/` alongside the generated files:
+
+```bash
+ctxsync sync --yes
+git add .context AGENTS.md CLAUDE.md .agents .cursor .claude .github
+git commit -m "Add shared agent context"
+```
+
+Even teammates who **never install the plugin** (or don't have Node.js) receive up-to-date rules, skills, and handoffs on `git pull`.
 
 ### 3. Install the native plugin for your harness (optional, once per machine)
 
