@@ -407,7 +407,10 @@ function installSingleHarness(
         installedPaths.push(skillDest);
       }
 
-      const scriptsDir = path.join(pluginDest, "scripts");
+      const scriptsRelOrAbs =
+        scope === "global"
+          ? path.join(pluginDest, "scripts")
+          : ".codex/plugins/code-agents-context-sync/scripts";
       const hooksPath = path.join(base, "hooks.json");
       upsertHooksJson(
         hooksPath,
@@ -417,7 +420,7 @@ function installSingleHarness(
               hooks: [
                 {
                   type: "command",
-                  command: quoteCmd(path.join(scriptsDir, "on-session-start.mjs"), "codex"),
+                  command: quoteCmd(`${scriptsRelOrAbs}/on-session-start.mjs`, "codex"),
                   timeout: 5,
                 },
               ],
@@ -429,7 +432,7 @@ function installSingleHarness(
               hooks: [
                 {
                   type: "command",
-                  command: quoteCmd(path.join(scriptsDir, "guard-generated.mjs"), "codex"),
+                  command: quoteCmd(`${scriptsRelOrAbs}/guard-generated.mjs`, "codex"),
                   timeout: 3,
                 },
               ],
@@ -441,7 +444,7 @@ function installSingleHarness(
               hooks: [
                 {
                   type: "command",
-                  command: quoteCmd(path.join(scriptsDir, "on-source-change.mjs"), "codex"),
+                  command: quoteCmd(`${scriptsRelOrAbs}/on-source-change.mjs`, "codex"),
                   timeout: 5,
                 },
               ],
@@ -452,7 +455,7 @@ function installSingleHarness(
               hooks: [
                 {
                   type: "command",
-                  command: quoteCmd(path.join(scriptsDir, "on-stop.mjs"), "codex"),
+                  command: quoteCmd(`${scriptsRelOrAbs}/on-stop.mjs`, "codex"),
                   timeout: 3,
                 },
               ],
@@ -464,7 +467,7 @@ function installSingleHarness(
       installedPaths.push(hooksPath);
 
       const tomlPath = path.join(base, "config.toml");
-      upsertCodexToml(tomlPath, path.join(scriptsDir, "ctxsync.mjs"), dryRun, true);
+      upsertCodexToml(tomlPath, `${scriptsRelOrAbs}/ctxsync.mjs`, dryRun, true);
       installedPaths.push(tomlPath);
       notes.push(
         "Configured Codex plugin, skills, hooks.json, [features] hooks = true, and [mcp_servers.ctx] in config.toml.",
@@ -486,7 +489,10 @@ function installSingleHarness(
         installedPaths.push(skillDest);
       }
 
-      const scriptsDir = path.join(pluginDest, "scripts");
+      const scriptsRelOrAbs =
+        scope === "global"
+          ? path.join(pluginDest, "scripts")
+          : ".grok/plugins/code-agents-context-sync/scripts";
       const hooksPath = path.join(base, "hooks", "hooks.json");
       upsertHooksJson(
         hooksPath,
@@ -496,7 +502,7 @@ function installSingleHarness(
               hooks: [
                 {
                   type: "command",
-                  command: quoteCmd(path.join(scriptsDir, "on-session-start.mjs"), "grok"),
+                  command: quoteCmd(`${scriptsRelOrAbs}/on-session-start.mjs`, "grok"),
                   timeout: 5,
                 },
               ],
@@ -508,7 +514,7 @@ function installSingleHarness(
               hooks: [
                 {
                   type: "command",
-                  command: quoteCmd(path.join(scriptsDir, "guard-generated.mjs"), "grok"),
+                  command: quoteCmd(`${scriptsRelOrAbs}/guard-generated.mjs`, "grok"),
                   timeout: 3,
                 },
               ],
@@ -520,7 +526,7 @@ function installSingleHarness(
               hooks: [
                 {
                   type: "command",
-                  command: quoteCmd(path.join(scriptsDir, "on-source-change.mjs"), "grok"),
+                  command: quoteCmd(`${scriptsRelOrAbs}/on-source-change.mjs`, "grok"),
                   timeout: 5,
                 },
               ],
@@ -531,7 +537,7 @@ function installSingleHarness(
               hooks: [
                 {
                   type: "command",
-                  command: quoteCmd(path.join(scriptsDir, "on-stop.mjs"), "grok"),
+                  command: quoteCmd(`${scriptsRelOrAbs}/on-stop.mjs`, "grok"),
                   timeout: 3,
                 },
               ],
@@ -543,7 +549,7 @@ function installSingleHarness(
       installedPaths.push(hooksPath);
 
       const tomlPath = path.join(base, "config.toml");
-      upsertCodexToml(tomlPath, path.join(scriptsDir, "ctxsync.mjs"), dryRun);
+      upsertCodexToml(tomlPath, `${scriptsRelOrAbs}/ctxsync.mjs`, dryRun);
       installedPaths.push(tomlPath);
       notes.push(
         "Configured Grok Build plugin, skills, hooks/hooks.json, and [mcp_servers.ctx] in config.toml. Verify with `grok inspect`.",
@@ -577,14 +583,17 @@ function installSingleHarness(
         installedPaths.push(ruleDest);
       }
 
-      const scriptsDir = path.join(pluginDest, "scripts");
+      const scriptsRelOrAbs =
+        scope === "global"
+          ? path.join(pluginDest, "scripts")
+          : ".cursor/plugins/code-agents-context-sync/scripts";
       const mcpPath = path.join(base, "mcp.json");
       upsertMcpJson(
         mcpPath,
         "mcpServers",
         {
           command: "node",
-          args: [path.join(scriptsDir, "ctxsync.mjs"), "mcp"],
+          args: [`${scriptsRelOrAbs}/ctxsync.mjs`, "mcp"],
         },
         dryRun,
       );
@@ -594,10 +603,10 @@ function installSingleHarness(
       upsertHooksJson(
         hooksPath,
         {
-          sessionStart: [{ command: quoteCmd(path.join(scriptsDir, "on-session-start.mjs"), "cursor") }],
-          preToolUse: [{ command: quoteCmd(path.join(scriptsDir, "guard-generated.mjs"), "cursor") }],
-          afterFileEdit: [{ command: quoteCmd(path.join(scriptsDir, "on-source-change.mjs"), "cursor") }],
-          stop: [{ command: quoteCmd(path.join(scriptsDir, "on-stop.mjs"), "cursor") }],
+          sessionStart: [{ command: quoteCmd(`${scriptsRelOrAbs}/on-session-start.mjs`, "cursor") }],
+          preToolUse: [{ command: quoteCmd(`${scriptsRelOrAbs}/guard-generated.mjs`, "cursor") }],
+          afterFileEdit: [{ command: quoteCmd(`${scriptsRelOrAbs}/on-source-change.mjs`, "cursor") }],
+          stop: [{ command: quoteCmd(`${scriptsRelOrAbs}/on-stop.mjs`, "cursor") }],
         },
         dryRun,
         { version: 1 },

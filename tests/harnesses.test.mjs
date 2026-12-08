@@ -314,6 +314,31 @@ describe("Multi-Harness Native Plugin Bundles & Installer", () => {
       const codexTomlAfter = fs.readFileSync(path.join(home, ".codex/config.toml"), "utf8");
       assert.ok(codexTomlAfter.includes('model = "o3"'));
       assert.ok(!codexTomlAfter.includes("[mcp_servers.ctx]"));
+
+      // Project-scoped install (`--project`) must write portable repo-relative paths (no machine-local abs paths)
+      const projInst = runScript(
+        CLI_BIN,
+        ["install", "all", "--project", "--cwd", repo, "--home", home],
+        "",
+      );
+      assert.equal(projInst.status, 0, projInst.stderr);
+      for (const rel of [
+        ".mcp.json",
+        ".claude/settings.json",
+        ".codex/config.toml",
+        ".codex/hooks.json",
+        ".grok/config.toml",
+        ".grok/hooks/hooks.json",
+        ".cursor/mcp.json",
+        ".cursor/hooks.json",
+        ".windsurf/hooks.json",
+      ]) {
+        const text = fs.readFileSync(path.join(repo, rel), "utf8");
+        assert.ok(
+          !text.includes(repo),
+          `Project config ${rel} should use portable repo-relative paths, not hardcoded ${repo}`,
+        );
+      }
     } finally {
       fs.rmSync(repo, { recursive: true, force: true });
       fs.rmSync(home, { recursive: true, force: true });
