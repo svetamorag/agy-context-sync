@@ -1,6 +1,11 @@
 import * as path from "node:path";
+import {
+  findUnresolvedMergeConflicts,
+  formatMergeConflictsReport,
+} from "./conflicts.js";
 import { runDoctor } from "./doctor.js";
 import { explainFile } from "./explain.js";
+import { exportContextZip } from "./export.js";
 import { atomicWriteFile } from "./lock.js";
 import { addDecision, searchMemory, writeHandoff } from "./memory.js";
 import { loadContextModel, serializeRule } from "./model.js";
@@ -41,7 +46,7 @@ export const MCP_TOOLS: McpToolDefinition[] = [
   {
     name: "context_status",
     description:
-      "Inspect .context/ status: whether initialized, targets, drift, degraded rules, always-on token usage, and lint results.",
+      "Inspect .context/ status: whether initialized, targets, drift, unresolved merge conflicts, degraded rules, always-on token usage, and lint results.",
     inputSchema: {
       type: "object",
       properties: {
@@ -56,7 +61,7 @@ export const MCP_TOOLS: McpToolDefinition[] = [
   {
     name: "context_sync",
     description:
-      "Compute a sync plan for .context/ across all targets. With apply=false (default) returns the dry-run plan; with apply=true writes generated files and updates .sync-lock.json.",
+      "Compute a sync plan for .context/ across all targets. With apply=false (default) returns the dry-run plan and any unresolved merge conflicts; with apply=true writes generated files (blocked if unresolved merge conflicts exist unless force=true).",
     inputSchema: {
       type: "object",
       properties: {
@@ -69,6 +74,11 @@ export const MCP_TOOLS: McpToolDefinition[] = [
           type: "boolean",
           default: false,
           description: "Confirm overwriting pre-existing unmanaged target files.",
+        },
+        force: {
+          type: "boolean",
+          default: false,
+          description: "Force sync even if manual edits or unresolved merge conflict markers exist.",
         },
         workspacePath: { type: "string" },
       },
@@ -201,6 +211,29 @@ export const MCP_TOOLS: McpToolDefinition[] = [
       additionalProperties: false,
     },
   },
+  {
+    name: "context_export",
+    description:
+      "Export all skills, AGENTS.md, CLAUDE.md, rules, memory, overrides, and IDE configurations/settings into a deterministic ZIP package inside the workspace. Rejects files containing detected secrets.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        outputPath: {
+          type: "string",
+          description:
+            "Optional workspace-relative output ZIP file path (defaults to 'context-export.zip').",
+        },
+        includeGenerated: {
+          type: "boolean",
+          default: true,
+          description:
+            "Include generated/IDE files (AGENTS.md, CLAUDE.md, .agents/, .cursor/, .claude/, .github/, .windsurf/, .codex/, MCP configs). Set false to export only .context/.",
+        },
+        workspacePath: { type: "string" },
+      },
+      additionalProperties: false,
+    },
+  },
 ];
 
 function resolveWorkspaceRoot(args: Record<string, unknown>): string {
@@ -239,6 +272,7 @@ export function executeMcpTool(
                   targets: report.targets,
                   drift: report.drift,
                   driftDetails: report.driftDetails,
+                  mergeConflicts: report.mergeConflicts,
                   degraded: report.degraded,
                   alwaysOnTokens: report.alwaysOnTokens,
                   maxAlwaysTokens: report.maxAlwaysTokens,
@@ -255,7 +289,10 @@ export function executeMcpTool(
       case "context_sync": {
         const apply = args.apply === true;
         const yes = args.yes === true;
+        const force = args.force === true;
         const model = loadContextModel(repoRoot);
+        const mergeConflicts = findUnresolvedMergeConflicts(model);
+
         if (!apply) {
           const plan = computeSyncPlan(model);
           return {
@@ -265,6 +302,7 @@ export function executeMcpTool(
                 text: JSON.stringify(
                   {
                     applied: false,
+                    mergeConflicts,
                     counts: plan.counts,
                     degraded: plan.degraded,
                     changes: plan.items
@@ -284,7 +322,22 @@ export function executeMcpTool(
             ],
           };
         }
-        const res = applySyncPlan(model, { yes });
+
+        if (mergeConflicts.length > 0 && !force) {
+          return {
+            isError: true,
+            content: [
+              {
+                type: "text",
+                text:
+                  `Refused to sync: ${mergeConflicts.length} unresolved merge conflict(s) in .context/.` +
+                  formatMergeConflictsReport(mergeConflicts),
+              },
+            ],
+          };
+        }
+
+        const res = applySyncPlan(model, { yes, force });
         return {
           content: [
             {
@@ -455,6 +508,44 @@ export function executeMcpTool(
         const matches = searchMemory(repoRoot, q);
         return {
           content: [{ type: "text", text: JSON.stringify({ query: q, matches }, null, 2) }],
+        };
+      }
+
+      case "context_export": {
+        const outputPath =
+          typeof args.outputPath === "string" && args.outputPath.trim()
+            ? args.outputPath.trim()
+            : undefined;
+        const includeGenerated = args.includeGenerated !== false;
+        const res = exportContextZip(repoRoot, {
+          outputPath,
+          includeGenerated,
+          allowSecrets: false,
+          enforceWorkspaceBoundary: true,
+        });
+        return {
+          content: [
+            {
+              type: "text",
+              text: JSON.stringify(
+                {
+                  outputPath: res.outputPath,
+                  scope: res.scope,
+                  includeGenerated: res.includeGenerated,
+                  fileCount: res.fileCount,
+                  totalBytes: res.totalBytes,
+                  zipBytes: res.zipBytes,
+                  files: res.files.map((f) => ({
+                    path: f.path,
+                    category: f.category,
+                    bytes: f.bytes,
+                  })),
+                },
+                null,
+                2,
+              ),
+            },
+          ],
         };
       }
 

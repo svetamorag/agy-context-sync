@@ -181,6 +181,19 @@ describe("Antigravity Plugin Hook Contracts (N3, F5, F6, F8)", () => {
       const oldMsg = JSON.parse(oldRes.stdout).injectSteps[0].systemMessage.systemMessage;
       assert.match(oldMsg, /2020-01-01/);
       assert.ok(!oldMsg.includes("Ancient task details"));
+
+      // Unresolved merge conflict -> immediately alerts in SessionStart and does not overwrite targets
+      writeFiles(dir, {
+        ".context/rules/conflicted.md":
+          "---\nid: conflicted\nactivation: always\n---\n\n<!-- ctxsync: merge conflict -->\n<!-- Variant from .cursor/rules/c.mdc (cursor) -->\nA\n<!-- Variant from .claude/rules/c.md (claude) -->\nB\n<!-- /ctxsync: merge conflict -->\n",
+      });
+      const conflictRes = runHookScript("on-session-start.mjs", {
+        workspacePaths: [dir],
+      });
+      const conflictMsg = JSON.parse(conflictRes.stdout).injectSteps[0].systemMessage.systemMessage;
+      assert.match(conflictMsg, /unresolved merge conflict/i);
+      assert.match(conflictMsg, /\.context\/rules\/conflicted\.md/);
+      assert.ok(!fs.existsSync(path.join(dir, ".agents/rules/conflicted.md")));
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
     }

@@ -1,12 +1,25 @@
 import * as os from "node:os";
 import * as path from "node:path";
 import { adoptGeneratedFile } from "./adopt.js";
+import {
+  findUnresolvedMergeConflicts,
+  formatMergeConflictsReport,
+} from "./conflicts.js";
 import { formatDoctorReport, runDoctor } from "./doctor.js";
 import { explainFile } from "./explain.js";
+import { exportContextZip } from "./export.js";
 import { installGitPreCommitHook } from "./git-hook.js";
 import { syncGlobalProfile } from "./global.js";
 import { importExistingRules } from "./import.js";
 import { initContext } from "./init.js";
+import {
+  ALL_HARNESSES,
+  installHarness,
+  isHarnessName,
+  uninstallHarness,
+  type HarnessName,
+  type InstallScope,
+} from "./install.js";
 import { lintModel } from "./lint.js";
 import { startMcpStdioServer } from "./mcp.js";
 import { loadContextModel } from "./model.js";
@@ -38,8 +51,15 @@ Commands:
   lint                               Check size limits, always-on budget, descriptions, conflicts, secrets
   watch [--yes]                      Watch .context/ and re-sync automatically on edits
   hook install                       Install \`ctxsync sync --check\` into .git/hooks/pre-commit
+  install <harness|all> [--global|--project] [--dry-run]
+                                     Install native plugin/hooks/MCP/skills for a harness
+                                     (antigravity, claude, codex, cursor, copilot, windsurf, all)
+  uninstall <harness|all> [--global|--project] [--dry-run]
+                                     Remove ctxsync plugin/hooks/MCP/skills for a harness
   mcp                                Run the MCP server over stdio
   doctor [--mcp]                     Diagnose .context/, drift, degradations, plugin status (& MCP snippets)
+  export [--out <file.zip>] [--source-only] [--global] [--allow-secrets]
+                                     Export skills, AGENTS.md/CLAUDE.md, rules, memory & configs as a ZIP package
   eject                              Remove ctxsync markers and .sync-lock.json cleanly
 
 Global options:
@@ -71,7 +91,7 @@ function parseArgv(argv: string[]): ParsedArgs {
         const key = token.slice(2);
         const next = argv[i + 1];
         if (
-          (key === "from" || key === "cwd" || key === "home") &&
+          (key === "from" || key === "cwd" || key === "home" || key === "out") &&
           next !== undefined &&
           !next.startsWith("-")
         ) {
@@ -80,6 +100,14 @@ function parseArgv(argv: string[]): ParsedArgs {
         } else {
           flags[key] = true;
         }
+      }
+    } else if (token === "-o") {
+      const next = argv[i + 1];
+      if (next !== undefined && !next.startsWith("-")) {
+        flags.out = next;
+        i++;
+      } else {
+        flags.out = true;
       }
     } else if (token === "-h") {
       flags.help = true;
@@ -158,14 +186,19 @@ export async function runCli(argv: string[]): Promise<number> {
           process.stdout.write(`  + .context/context.json\n`);
         }
         if (res.agentsMdWritten) {
-          process.stdout.write(`  + .context/AGENTS.md\n`);
+          const agentsConflict = res.agentsMdHasConflict
+            ? " [MERGE CONFLICT — action required]"
+            : "";
+          process.stdout.write(`  + .context/AGENTS.md${agentsConflict}\n`);
         }
         for (const group of res.rules) {
           const dupNote =
             group.mergedDuplicates > 0
               ? ` (merged ${group.mergedDuplicates} duplicate(s))`
               : "";
-          const conflictNote = group.hasConflict ? " [MERGE CONFLICT — review markers]" : "";
+          const conflictNote = group.hasConflict
+            ? " [MERGE CONFLICT — action required]"
+            : "";
           process.stdout.write(
             `  + ${group.targetPath} <- ${group.sources.join(", ")}${dupNote}${conflictNote}\n`,
           );
@@ -173,9 +206,17 @@ export async function runCli(argv: string[]): Promise<number> {
         for (const skill of res.skillsImported) {
           process.stdout.write(`  + .context/skills/${skill}/\n`);
         }
-        process.stdout.write(
-          `\nOriginals were NOT deleted. Review .context/, then run:\n  npx ctxsync sync --dry-run\n  npx ctxsync sync --yes\n`,
-        );
+
+        if (res.conflicts.length > 0) {
+          process.stderr.write(formatMergeConflictsReport(res.conflicts) + "\n");
+          process.stdout.write(
+            `\nOriginals were NOT deleted. Resolve the ${res.conflicts.length} merge conflict(s) above before running \`npx ctxsync sync --yes\`.\n`,
+          );
+        } else {
+          process.stdout.write(
+            `\nOriginals were NOT deleted. Review .context/, then run:\n  npx ctxsync sync --dry-run\n  npx ctxsync sync --yes\n`,
+          );
+        }
         return 0;
       }
 
@@ -205,9 +246,28 @@ export async function runCli(argv: string[]): Promise<number> {
         const yes = flags.yes === true;
         const force = flags.force === true;
 
-        // Surface always-on budget warning during sync (per Section 11 mandatory scenarios)
+        // Immediately surface unresolved import merge conflicts before writing any IDE files
+        const mergeConflicts = findUnresolvedMergeConflicts(model);
+        if (mergeConflicts.length > 0) {
+          process.stderr.write(formatMergeConflictsReport(mergeConflicts) + "\n");
+          if (check) {
+            process.stderr.write(
+              `\nSync check failed: resolve unresolved merge conflict(s) in .context/ before syncing.\n`,
+            );
+            return 1;
+          }
+          if (!dryRun && !force) {
+            process.stderr.write(
+              `\nSync aborted to avoid writing merge conflict markers into IDE files.\nResolve the conflict(s) above and re-run \`npx ctxsync sync --yes\` (or pass \`--force\` to sync anyway).\n`,
+            );
+            return 1;
+          }
+        }
+
+        // Surface always-on budget warning and lint errors during sync
         const lintIssues = lintModel(model);
         for (const issue of lintIssues) {
+          if (issue.code === "MERGE_CONFLICT") continue; // Already printed prominently above
           if (issue.code === "ALWAYS_ON_BUDGET" || issue.severity === "error") {
             process.stderr.write(
               `[${issue.severity}] ${issue.code} (${issue.file}): ${issue.message}${issue.suggestion ? ` — ${issue.suggestion}` : ""}\n`,
@@ -426,6 +486,59 @@ export async function runCli(argv: string[]): Promise<number> {
         return 0;
       }
 
+      case "install":
+      case "uninstall": {
+        const target = positional[1]?.toLowerCase();
+        if (!target || (target !== "all" && !isHarnessName(target))) {
+          process.stderr.write(
+            `Usage: ctxsync ${cmd} <${ALL_HARNESSES.join("|")}|all> [--global|--project] [--dry-run]\n`,
+          );
+          return 1;
+        }
+        const root = resolveRepo(flags, false);
+        const scope: InstallScope | undefined =
+          flags.project === true
+            ? "project"
+            : flags.global === true
+              ? "global"
+              : undefined;
+        const opts = {
+          harness: target as HarnessName | "all",
+          scope,
+          repoRoot: root,
+          homeDir: typeof flags.home === "string" ? flags.home : undefined,
+          dryRun: flags["dry-run"] === true,
+        };
+        if (cmd === "install") {
+          const res = installHarness(opts);
+          const prefix = res.dryRun ? "[dry-run] Would install" : "Installed";
+          for (const action of res.actions) {
+            process.stdout.write(
+              `${prefix} Context Sync for ${action.harness} (${action.scope}):\n`,
+            );
+            for (const p of action.installedPaths) {
+              process.stdout.write(`  + ${p}\n`);
+            }
+            for (const note of action.notes) {
+              process.stdout.write(`  note: ${note}\n`);
+            }
+          }
+          return 0;
+        } else {
+          const res = uninstallHarness(opts);
+          const prefix = res.dryRun ? "[dry-run] Would remove" : "Removed";
+          if (res.removedPaths.length === 0) {
+            process.stdout.write(`Nothing installed for ${target}.\n`);
+          } else {
+            process.stdout.write(`${prefix} ${res.removedPaths.length} item(s) for ${target}:\n`);
+            for (const p of res.removedPaths) {
+              process.stdout.write(`  - ${p}\n`);
+            }
+          }
+          return 0;
+        }
+      }
+
       case "mcp": {
         startMcpStdioServer();
         // Keep process open until stdin closes
@@ -439,6 +552,32 @@ export async function runCli(argv: string[]): Promise<number> {
         const root = resolveRepo(flags, false);
         const report = runDoctor(root);
         process.stdout.write(formatDoctorReport(report, flags.mcp === true) + "\n");
+        return 0;
+      }
+
+      case "export": {
+        const isGlobal = flags.global === true;
+        const root = resolveRepo(flags, false);
+        const outFlag =
+          typeof flags.out === "string"
+            ? flags.out
+            : typeof positional[1] === "string"
+              ? positional[1]
+              : undefined;
+        const res = exportContextZip(root, {
+          outputPath: outFlag,
+          includeGenerated: flags["source-only"] !== true,
+          global: isGlobal,
+          homeDir: typeof flags.home === "string" ? flags.home : undefined,
+          allowSecrets: flags["allow-secrets"] === true,
+        });
+        process.stdout.write(
+          `Exported ${res.fileCount} file(s) (${res.zipBytes} bytes) -> ${res.outputPath}\n`,
+        );
+        for (const f of res.files) {
+          process.stdout.write(`  [${f.category.padEnd(12)}] ${f.path} (${f.bytes} B)\n`);
+        }
+        process.stdout.write(`  [manifest    ] export-manifest.json\n`);
         return 0;
       }
 

@@ -2,12 +2,15 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
-import { findContextRoot, parseContextConfig } from "./ctxsync.mjs";
-
-const reply = (obj) => {
-  process.stdout.write(JSON.stringify(obj));
-  process.exit(0);
-};
+import { parseContextConfig } from "./ctxsync.mjs";
+import {
+  detectHarness,
+  extractSessionId,
+  extractTranscriptPath,
+  replyJson,
+  replyStopReminder,
+  resolveContextRoot,
+} from "./hook-common.mjs";
 
 function getStateFilePath() {
   return (
@@ -40,6 +43,17 @@ function markReminded(statePath, conversationId) {
   }
 }
 
+const WRITE_TOOLS = new Set([
+  "write_to_file",
+  "replace_file_content",
+  "multi_replace_file_content",
+  "Write",
+  "Edit",
+  "MultiEdit",
+  "write_file",
+  "edit_file",
+]);
+
 function detectSessionEditsAndHandoff(root, transcriptPath) {
   // Primary: inspect session transcript if available
   if (typeof transcriptPath === "string" && existsSync(transcriptPath)) {
@@ -61,12 +75,10 @@ function detectSessionEditsAndHandoff(root, transcriptPath) {
           if (name.includes("memory_handoff")) {
             updatedHandoff = true;
           }
-          if (
-            name === "write_to_file" ||
-            name === "replace_file_content" ||
-            name === "multi_replace_file_content"
-          ) {
-            const target = String(tc?.args?.TargetFile ?? "");
+          if (WRITE_TOOLS.has(name)) {
+            const target = String(
+              tc?.args?.TargetFile ?? tc?.args?.file_path ?? tc?.input?.file_path ?? "",
+            );
             if (target.endsWith(".context/memory/handoff.md")) {
               updatedHandoff = true;
             } else {
@@ -108,44 +120,45 @@ function detectSessionEditsAndHandoff(root, transcriptPath) {
 
 try {
   const raw = readFileSync(0, "utf8").trim();
-  if (!raw) reply({});
+  if (!raw) replyJson({});
 
   const ev = JSON.parse(raw);
-  if (ev?.fullyIdle !== true) reply({});
+  const harness = detectHarness(process.argv.slice(2), ev);
 
-  const conversationId =
-    typeof ev?.conversationId === "string" && ev.conversationId.trim()
-      ? ev.conversationId.trim()
-      : "";
-  if (!conversationId) reply({});
+  // Antigravity sends fullyIdle; Claude/Codex send stop_hook_active to prevent loops
+  if (harness === "antigravity" && ev?.fullyIdle !== true) replyJson({});
+  if (ev?.stop_hook_active === true) replyJson({});
 
-  const root = findContextRoot(ev?.workspacePaths);
-  if (!root) reply({});
+  const conversationId = extractSessionId(ev);
+  if (!conversationId) replyJson({});
+
+  const root = resolveContextRoot(ev, "");
+  if (!root) replyJson({});
 
   const cfgPath = path.join(root, ".context", "context.json");
-  if (!existsSync(cfgPath)) reply({});
+  if (!existsSync(cfgPath)) replyJson({});
   const cfg = parseContextConfig(readFileSync(cfgPath, "utf8"));
-  if (!cfg.memory.stopReminder) reply({});
+  if (!cfg.memory.stopReminder) replyJson({});
 
   const statePath = getStateFilePath();
   const reminded = readRemindedSet(statePath);
   if (reminded.includes(conversationId)) {
-    reply({});
+    replyJson({});
   }
 
   const { editedAnyFile, updatedHandoff } = detectSessionEditsAndHandoff(
     root,
-    ev?.transcriptPath,
+    extractTranscriptPath(ev),
   );
   if (!editedAnyFile || updatedHandoff) {
-    reply({});
+    replyJson({});
   }
 
   markReminded(statePath, conversationId);
-  reply({
-    decision: "continue",
-    reason: "Update the project handoff with memory_handoff (5–10 lines), then stop.",
-  });
+  replyStopReminder(
+    harness,
+    "Update the project handoff with memory_handoff (5–10 lines), then stop.",
+  );
 } catch {
-  reply({});
+  replyJson({});
 }

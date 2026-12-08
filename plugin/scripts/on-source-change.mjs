@@ -1,35 +1,27 @@
 import { readFileSync } from "node:fs";
 import {
-  findContextRoot,
+  findUnresolvedMergeConflicts,
   isSourceNewerThanLock,
+  loadContextModel,
   syncRepo,
   toRepoPath,
 } from "./ctxsync.mjs";
-
-const reply = (obj) => {
-  process.stdout.write(JSON.stringify(obj));
-  process.exit(0);
-};
+import {
+  extractTargetFile,
+  replyJson,
+  resolveContextRoot,
+} from "./hook-common.mjs";
 
 try {
   const raw = readFileSync(0, "utf8").trim();
-  if (!raw) reply({});
+  if (!raw) replyJson({});
 
   const ev = JSON.parse(raw);
-  if (ev?.error) reply({});
+  if (ev?.error || ev?.tool_response?.isError) replyJson({});
 
-  const args = ev?.toolCall?.args ?? {};
-  const target =
-    typeof args.TargetFile === "string"
-      ? args.TargetFile
-      : typeof args.targetFile === "string"
-        ? args.targetFile
-        : "";
-
-  const root =
-    findContextRoot(ev?.workspacePaths) ??
-    (target ? findContextRoot(target) : null);
-  if (!root) reply({});
+  const target = extractTargetFile(ev);
+  const root = resolveContextRoot(ev, target);
+  if (!root) replyJson({});
 
   let shouldSync = false;
   if (target) {
@@ -42,19 +34,22 @@ try {
       shouldSync = true;
     }
   } else if (isSourceNewerThanLock(root)) {
-    // Fallback when PostToolUse payload omits toolCall.args.TargetFile
+    // Fallback when PostToolUse payload omits target file path
     shouldSync = true;
   }
 
   if (shouldSync) {
     try {
-      syncRepo(root);
+      const conflicts = findUnresolvedMergeConflicts(loadContextModel(root));
+      if (conflicts.length === 0) {
+        syncRepo(root);
+      }
     } catch {
       // Never fail PostToolUse hook (N3)
     }
   }
 
-  reply({});
+  replyJson({});
 } catch {
-  reply({});
+  replyJson({});
 }

@@ -1,4 +1,5 @@
 import { getAdapter } from "./adapters/index.js";
+import { findUnresolvedMergeConflicts } from "./conflicts.js";
 import { globsOverlap } from "./glob.js";
 import { renderAllAdapters } from "./plan.js";
 import { detectDangerousCommands, detectSecrets } from "./secrets.js";
@@ -260,6 +261,22 @@ export function lintModel(model: ContextModel, preRendered?: GeneratedFile[]): L
         suggestion: "Rewrite handoff.md concisely via memory_handoff (<= 40 lines).",
       });
     }
+  }
+
+  // 7. Unresolved import merge conflicts in .context/
+  for (const conflict of findUnresolvedMergeConflicts(model)) {
+    const origins = conflict.variants.map((v) => v.origin).join(" vs ");
+    issues.push({
+      severity: "error",
+      code: "MERGE_CONFLICT",
+      file: conflict.file,
+      line: conflict.line,
+      message: origins
+        ? `Unresolved merge conflict between ${origins}.`
+        : "Unresolved `<!-- ctxsync: merge conflict -->` marker.",
+      suggestion:
+        "Merge shared rules, move tool-specific text to .context/overrides/<tool>.md, and remove the conflict markers before syncing.",
+    });
   }
 
   return issues;

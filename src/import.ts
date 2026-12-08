@@ -2,6 +2,11 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 import { listAdapters, resolveAdapters } from "./adapters/index.js";
 import { stripMarker } from "./adapters/shared.js";
+import {
+  MERGE_CONFLICT_END,
+  MERGE_CONFLICT_START,
+  type UnresolvedMergeConflict,
+} from "./conflicts.js";
 import { atomicWriteFile } from "./lock.js";
 import { DEFAULT_CONFIG, serializeRule } from "./model.js";
 import {
@@ -31,7 +36,9 @@ export interface ImportedMergeGroup {
 export interface ImportResult {
   createdConfig: boolean;
   agentsMdWritten: boolean;
+  agentsMdHasConflict: boolean;
   rules: ImportedMergeGroup[];
+  conflicts: UnresolvedMergeConflict[];
   skillsImported: string[];
   totalDiscovered: number;
 }
@@ -104,14 +111,14 @@ function mergeGlobs(a?: string[], b?: string[]): string[] | undefined {
 
 function formatConflictBody(variants: ImportedRule[]): string {
   const parts = [
-    "<!-- ctxsync: merge conflict -->",
+    MERGE_CONFLICT_START,
     "<!-- Multiple tools had partially matching rules. Review and remove conflict markers. -->",
   ];
   for (const v of variants) {
     parts.push(`<!-- Variant from ${v.originPath} (${v.fromAdapter}) -->`);
     parts.push(v.body.trim());
   }
-  parts.push("<!-- /ctxsync: merge conflict -->");
+  parts.push(MERGE_CONFLICT_END);
   return parts.join("\n\n");
 }
 
@@ -206,6 +213,8 @@ export function importExistingRules(
 
   // 2. Merge root instructions into .context/AGENTS.md
   let agentsMdWritten = false;
+  let agentsMdHasConflict = false;
+  const conflicts: UnresolvedMergeConflict[] = [];
   if (rootInstructions.length > 0) {
     const uniqueRoots: ImportedRule[] = [];
     for (const r of rootInstructions) {
@@ -215,12 +224,23 @@ export function importExistingRules(
       }
     }
     const agentsRel = `${CONTEXT_DIR_NAME}/AGENTS.md`;
-    const body =
-      uniqueRoots.length === 1
-        ? uniqueRoots[0]!.body
-        : formatConflictBody(uniqueRoots);
+    agentsMdHasConflict = uniqueRoots.length > 1;
+    const body = agentsMdHasConflict
+      ? formatConflictBody(uniqueRoots)
+      : uniqueRoots[0]!.body;
     if (!options.dryRun) {
       atomicWriteFile(resolvedRoot, agentsRel, normalizeLf(body));
+    }
+    if (agentsMdHasConflict) {
+      conflicts.push({
+        file: agentsRel,
+        line: 1,
+        variants: uniqueRoots.map((v) => ({
+          origin: v.originPath,
+          adapter: v.fromAdapter,
+          body: v.body.trim(),
+        })),
+      });
     }
     agentsMdWritten = true;
   }
@@ -312,10 +332,8 @@ export function importExistingRules(
       }
     }
 
-    const body =
-      cluster.hasConflict && distinctVariants.length > 1
-        ? formatConflictBody(distinctVariants)
-        : rep.body;
+    const isConflicted = cluster.hasConflict && distinctVariants.length > 1;
+    const body = isConflicted ? formatConflictBody(distinctVariants) : rep.body;
 
     const targetPath = `${CONTEXT_DIR_NAME}/rules/${cluster.id}.md`;
     const serialized = serializeRule({
@@ -330,12 +348,26 @@ export function importExistingRules(
       atomicWriteFile(resolvedRoot, targetPath, serialized);
     }
 
+    if (isConflicted) {
+      const markerLine =
+        serialized.split("\n").findIndex((l) => l.trim() === MERGE_CONFLICT_START) + 1;
+      conflicts.push({
+        file: targetPath,
+        line: markerLine > 0 ? markerLine : 1,
+        variants: distinctVariants.map((v) => ({
+          origin: v.originPath,
+          adapter: v.fromAdapter,
+          body: v.body.trim(),
+        })),
+      });
+    }
+
     ruleGroups.push({
       id: cluster.id,
       targetPath,
       sources: cluster.variants.map((v) => v.originPath).sort(compareStrings),
       mergedDuplicates: cluster.duplicatesMerged,
-      hasConflict: cluster.hasConflict && distinctVariants.length > 1,
+      hasConflict: isConflicted,
     });
   }
 
@@ -366,7 +398,9 @@ export function importExistingRules(
   return {
     createdConfig,
     agentsMdWritten,
+    agentsMdHasConflict,
     rules: ruleGroups,
+    conflicts,
     skillsImported,
     totalDiscovered: discovered.length,
   };

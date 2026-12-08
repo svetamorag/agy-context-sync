@@ -1,6 +1,10 @@
 import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
+import {
+  findUnresolvedMergeConflicts,
+  type UnresolvedMergeConflict,
+} from "./conflicts.js";
 import { calculateAlwaysOnTokens, lintModel } from "./lint.js";
 import { loadContextModel } from "./model.js";
 import { CONTEXT_DIR_NAME } from "./paths.js";
@@ -16,11 +20,13 @@ export interface DoctorReport {
   targets: string[];
   drift: "none" | "out-of-sync" | "conflict";
   driftDetails: string[];
+  mergeConflicts: UnresolvedMergeConflict[];
   degraded: SyncPlan["degraded"];
   alwaysOnTokens: number;
   maxAlwaysTokens: number;
   lintIssues: LintIssue[];
   pluginStatus: string;
+  harnessStatus: Record<string, string>;
   mcpSnippets: Record<string, string>;
 }
 
@@ -36,7 +42,53 @@ function detectPluginStatus(repoRoot: string): string {
       return hasHooks ? `enabled (${path.dirname(c)}), hooks configured` : `installed (${path.dirname(c)})`;
     }
   }
-  return "not installed (install via: agy plugin install <repo> or copy to ~/.gemini/config/plugins/ag-context-sync/)";
+  return "not installed (run: ctxsync install antigravity)";
+}
+
+function detectAllHarnessStatus(repoRoot: string): Record<string, string> {
+  const home = os.homedir();
+  const check = (paths: string[], installCmd: string): string => {
+    for (const p of paths) {
+      if (fs.existsSync(p)) return `installed (${path.dirname(p)})`;
+    }
+    return `not installed (run: ${installCmd})`;
+  };
+
+  return {
+    antigravity: detectPluginStatus(repoRoot),
+    claude: check(
+      [
+        path.join(home, ".claude", "plugins", "ag-context-sync", ".claude-plugin", "plugin.json"),
+        path.join(repoRoot, ".claude", "hooks", "ctxsync", "ctxsync.mjs"),
+      ],
+      "ctxsync install claude",
+    ),
+    codex: check(
+      [
+        path.join(home, ".codex", "plugins", "ag-context-sync", "plugin.json"),
+        path.join(repoRoot, ".codex", "plugins", "ag-context-sync", "plugin.json"),
+      ],
+      "ctxsync install codex",
+    ),
+    cursor: check(
+      [
+        path.join(home, ".cursor", "plugins", "ag-context-sync", ".cursor-plugin", "plugin.json"),
+        path.join(repoRoot, ".cursor", "plugins", "ag-context-sync", ".cursor-plugin", "plugin.json"),
+      ],
+      "ctxsync install cursor",
+    ),
+    copilot: check(
+      [path.join(repoRoot, ".github", "hooks", "ctxsync.json")],
+      "ctxsync install copilot",
+    ),
+    windsurf: check(
+      [
+        path.join(home, ".codeium", "windsurf", "plugins", "ag-context-sync", "hooks.json"),
+        path.join(repoRoot, ".windsurf", "hooks", "ctxsync", "ctxsync.mjs"),
+      ],
+      "ctxsync install windsurf",
+    ),
+  };
 }
 
 export function buildMcpSnippets(): Record<string, string> {
@@ -78,6 +130,23 @@ export function buildMcpSnippets(): Record<string, string> {
       null,
       2,
     ),
+    "OpenAI Codex CLI (~/.codex/config.toml)": [
+      "[mcp_servers.ctx]",
+      'command = "npx"',
+      'args = ["-y", "ctxsync@1", "mcp"]',
+    ].join("\n"),
+    "Windsurf (~/.codeium/windsurf/mcp_config.json)": JSON.stringify(
+      {
+        mcpServers: {
+          ctx: {
+            command: "npx",
+            args: ["-y", "ctxsync@1", "mcp"],
+          },
+        },
+      },
+      null,
+      2,
+    ),
   };
 }
 
@@ -88,6 +157,7 @@ export function runDoctor(repoRoot: string): DoctorReport {
   const resolvedRoot = path.resolve(repoRoot);
   const contextDir = path.join(resolvedRoot, CONTEXT_DIR_NAME);
   const pluginStatus = detectPluginStatus(resolvedRoot);
+  const harnessStatus = detectAllHarnessStatus(resolvedRoot);
   const mcpSnippets = buildMcpSnippets();
 
   if (!fs.existsSync(contextDir) || !fs.statSync(contextDir).isDirectory()) {
@@ -100,11 +170,13 @@ export function runDoctor(repoRoot: string): DoctorReport {
       targets: [],
       drift: "out-of-sync",
       driftDetails: [".context/ not initialized (run `npx ctxsync init` or `npx ctxsync import`)"],
+      mergeConflicts: [],
       degraded: [],
       alwaysOnTokens: 0,
       maxAlwaysTokens: 8000,
       lintIssues: [],
       pluginStatus,
+      harnessStatus,
       mcpSnippets,
     };
   }
@@ -112,6 +184,7 @@ export function runDoctor(repoRoot: string): DoctorReport {
   const model = loadContextModel(resolvedRoot);
   const plan = computeSyncPlan(model);
   const lintIssues = lintModel(model);
+  const mergeConflicts = findUnresolvedMergeConflicts(model);
   const alwaysOnTokens = calculateAlwaysOnTokens(model);
 
   const memoryFiles =
@@ -119,7 +192,11 @@ export function runDoctor(repoRoot: string): DoctorReport {
 
   let drift: DoctorReport["drift"] = "none";
   const driftDetails: string[] = [];
-  if (plan.counts.conflict > 0 || plan.counts["stale-conflict"] > 0) {
+  if (
+    plan.counts.conflict > 0 ||
+    plan.counts["stale-conflict"] > 0 ||
+    mergeConflicts.length > 0
+  ) {
     drift = "conflict";
   } else if (checkPlanHasDrift(plan)) {
     drift = "out-of-sync";
@@ -139,11 +216,13 @@ export function runDoctor(repoRoot: string): DoctorReport {
     targets: model.config.targets,
     drift,
     driftDetails,
+    mergeConflicts,
     degraded: plan.degraded,
     alwaysOnTokens,
     maxAlwaysTokens: model.config.lint.maxAlwaysTokens,
     lintIssues,
     pluginStatus,
+    harnessStatus,
     mcpSnippets,
   };
 }
@@ -155,6 +234,10 @@ export function formatDoctorReport(report: DoctorReport, showMcp = false): strin
   if (!report.contextFound) {
     lines.push(`${pad(".context/")} not found`);
     lines.push(`${pad("Antigravity plugin")} ${report.pluginStatus}`);
+  for (const [name, status] of Object.entries(report.harnessStatus)) {
+    if (name === "antigravity") continue;
+    lines.push(`${pad(`${name[0]!.toUpperCase()}${name.slice(1)} plugin`)} ${status}`);
+  }
     lines.push("");
     lines.push("Run `npx ctxsync init` (new project) or `npx ctxsync import` (existing rules).");
     return lines.join("\n");
@@ -165,6 +248,15 @@ export function formatDoctorReport(report: DoctorReport, showMcp = false): strin
   );
   lines.push(`${pad("Targets")} ${report.targets.join(", ")}`);
   lines.push(`${pad("Drift")} ${report.drift}`);
+
+  if (report.mergeConflicts.length > 0) {
+    const files = report.mergeConflicts.map((c) => `${c.file}:${c.line}`).join(", ");
+    lines.push(
+      `${pad("Merge conflicts")} ${report.mergeConflicts.length} UNRESOLVED (${files})`,
+    );
+  } else {
+    lines.push(`${pad("Merge conflicts")} none`);
+  }
 
   if (report.degraded.length === 0) {
     lines.push(`${pad("Degraded")} 0`);
@@ -177,6 +269,10 @@ export function formatDoctorReport(report: DoctorReport, showMcp = false): strin
     `${pad("Always-on size")} ${report.alwaysOnTokens} tokens (limit ${report.maxAlwaysTokens})`,
   );
   lines.push(`${pad("Antigravity plugin")} ${report.pluginStatus}`);
+  for (const [name, status] of Object.entries(report.harnessStatus)) {
+    if (name === "antigravity") continue;
+    lines.push(`${pad(`${name[0]!.toUpperCase()}${name.slice(1)} plugin`)} ${status}`);
+  }
 
   const errors = report.lintIssues.filter((i) => i.severity === "error").length;
   const warnings = report.lintIssues.filter((i) => i.severity === "warning").length;

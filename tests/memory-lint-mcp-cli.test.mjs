@@ -6,8 +6,10 @@ import * as path from "node:path";
 import {
   addDecision,
   assertInsideRoot,
+  exportContextZip,
   lintModel,
   loadContextModel,
+  readZipBuffer,
   searchMemory,
   writeHandoff,
 } from "../dist/index.mjs";
@@ -139,7 +141,7 @@ describe("Memory, Lint, Security, MCP, CLI & Plugin Strict Validation", () => {
     }
   });
 
-  it("MCP Server (bundled scripts/ctxsync.mjs mcp): initialize, tools/list (7 tools, no delete), and tools/call", () => {
+  it("MCP Server (bundled scripts/ctxsync.mjs mcp): initialize, tools/list (8 tools, no delete), and tools/call", () => {
     const dir = createTempRepo();
     try {
       writeFiles(dir, {
@@ -240,6 +242,31 @@ describe("Memory, Lint, Security, MCP, CLI & Plugin Strict Validation", () => {
             },
           },
         },
+        {
+          jsonrpc: "2.0",
+          id: 11,
+          method: "tools/call",
+          params: {
+            name: "context_export",
+            arguments: {
+              workspacePath: dir,
+              outputPath: "exports/bundle.zip",
+            },
+          },
+        },
+        // Path traversal attempt via export outputPath must fail cleanly
+        {
+          jsonrpc: "2.0",
+          id: 12,
+          method: "tools/call",
+          params: {
+            name: "context_export",
+            arguments: {
+              workspacePath: dir,
+              outputPath: "../outside.zip",
+            },
+          },
+        },
       ];
 
       const proc = spawnSync(
@@ -257,7 +284,7 @@ describe("Memory, Lint, Security, MCP, CLI & Plugin Strict Validation", () => {
         .trim()
         .split("\n")
         .map((l) => JSON.parse(l));
-      assert.equal(responses.length, 10); // 10 requests (notification produces no response)
+      assert.equal(responses.length, 12); // 12 requests (notification produces no response)
 
       const byId = new Map(responses.map((r) => [r.id, r]));
       assert.equal(byId.get(1).result.serverInfo.name, "ag-context-sync");
@@ -271,6 +298,7 @@ describe("Memory, Lint, Security, MCP, CLI & Plugin Strict Validation", () => {
         "memory_add_decision",
         "memory_handoff",
         "memory_search",
+        "context_export",
       ]);
       // Ensure NO deletion tool exists
       assert.ok(!toolNames.some((n) => n.includes("delete") || n.includes("remove")));
@@ -287,6 +315,12 @@ describe("Memory, Lint, Security, MCP, CLI & Plugin Strict Validation", () => {
       assert.ok(searchPayload.matches.some((m) => m.id === "D-001"));
       // Invalid rule id rejected
       assert.equal(byId.get(10).result.isError, true);
+      // context_export succeeded and created ZIP inside workspace
+      const exportPayload = JSON.parse(byId.get(11).result.content[0].text);
+      assert.ok(fs.existsSync(path.join(dir, "exports/bundle.zip")));
+      assert.ok(exportPayload.fileCount >= 5);
+      // Path traversal in context_export rejected
+      assert.equal(byId.get(12).result.isError, true);
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
     }
@@ -311,9 +345,13 @@ describe("Memory, Lint, Security, MCP, CLI & Plugin Strict Validation", () => {
           '---\npaths:\n  - "src/**/*.ts"\n---\n\nUse strict TypeScript and avoid default exports in shared libraries.\n',
       });
 
-      // 1. import
+      // 1. import immediately surfaces merge conflict banner + diff
       const imp = runCliProcess(["import"], dir);
       assert.equal(imp.status, 0, imp.stderr);
+      assert.match(imp.stderr, /ACTION REQUIRED: 1 unresolved merge conflict/);
+      assert.match(imp.stderr, /\.context\/rules\/style\.md/);
+      assert.match(imp.stderr, /\.cursor\/rules\/style\.mdc/);
+      assert.match(imp.stderr, /\.claude\/rules\/style\.md/);
       // db.mdc and db.md are >=90% similar -> merged cleanly without conflict marker
       const dbRule = fs.readFileSync(path.join(dir, ".context/rules/db.md"), "utf8");
       assert.ok(!dbRule.includes("ctxsync: merge conflict"));
@@ -323,16 +361,37 @@ describe("Memory, Lint, Security, MCP, CLI & Plugin Strict Validation", () => {
       // Originals NOT deleted
       assert.ok(fs.existsSync(path.join(dir, ".cursor/rules/db.mdc")));
 
-      // 2. sync --check fails before syncing
+      // 1b. lint & doctor immediately flag the unresolved merge conflict
+      const lintConflict = runCliProcess(["lint"], dir);
+      assert.equal(lintConflict.status, 1);
+      assert.match(lintConflict.stdout, /MERGE_CONFLICT/);
+
+      const docConflict = runCliProcess(["doctor"], dir);
+      assert.equal(docConflict.status, 0);
+      assert.match(docConflict.stdout, /Merge conflicts.*1 UNRESOLVED/);
+
+      // 2. sync --check AND sync --yes both refuse to propagate unresolved merge conflicts
       const checkBefore = runCliProcess(["sync", "--check"], dir);
       assert.equal(checkBefore.status, 1);
+      assert.match(checkBefore.stderr, /ACTION REQUIRED: 1 unresolved merge conflict/);
+
+      const syncBlocked = runCliProcess(["sync", "--yes"], dir);
+      assert.equal(syncBlocked.status, 1);
+      assert.match(syncBlocked.stderr, /Sync aborted to avoid writing merge conflict markers/);
+      assert.ok(!fs.existsSync(path.join(dir, ".agents/rules/style.md")));
+
+      // Resolve the merge conflict cleanly in .context/rules/style.md
+      writeFiles(dir, {
+        ".context/rules/style.md":
+          '---\nid: style\nactivation: files\nfiles:\n  - "src/**/*.ts"\n---\n\nUse strict TypeScript, prefer const over let, and avoid default exports.\n',
+      });
 
       // 3. diff works
       const diffRes = runCliProcess(["diff"], dir);
       assert.equal(diffRes.status, 0);
       assert.ok(diffRes.stdout.includes("--- a/"));
 
-      // 4. sync --yes writes all targets
+      // 4. sync --yes writes all targets once conflict is resolved
       const syncYes = runCliProcess(["sync", "--yes"], dir);
       assert.equal(syncYes.status, 0, syncYes.stderr);
 
@@ -387,6 +446,124 @@ describe("Memory, Lint, Security, MCP, CLI & Plugin Strict Validation", () => {
     }
   });
 
+  it("Export ZIP: packages skills, AGENTS.md, CLAUDE.md, rules, memory, configs, supports --source-only, --global, and blocks secrets", () => {
+    const dir = createTempRepo();
+    const fakeHome = createTempRepo("ctxsync-export-home-");
+    try {
+      writeFiles(dir, {
+        ".context/context.json": JSON.stringify({
+          targets: ["antigravity", "cursor", "claude", "copilot", "agents-md"],
+        }),
+        ".context/AGENTS.md": "# Shared Agents\n\nFollow repo conventions.\n",
+        ".context/rules/api.md":
+          '---\nid: api\nactivation: files\nfiles: ["src/api/**"]\n---\n\nValidate all inputs.\n',
+        ".context/skills/deploy/SKILL.md":
+          "---\nname: deploy\ndescription: Deploy service\n---\n\nRun scripts/run.sh\n",
+        ".context/skills/deploy/scripts/run.sh": "#!/usr/bin/env sh\necho deploy\n",
+        ".context/overrides/claude.md": "Claude-only notes.\n",
+        ".context/memory/decisions.md": "# Project Decisions\n\n## D-001 · 2026-12-01 · Use Node 22\n- Decision: Node 22\n- Why: LTS\n",
+        ".cursor/mcp.json": JSON.stringify({ mcpServers: { ctxsync: { command: "npx" } } }) + "\n",
+        ".claude/settings.json": JSON.stringify({ permissions: { allow: [] } }) + "\n",
+      });
+      fs.chmodSync(path.join(dir, ".context/skills/deploy/scripts/run.sh"), 0o755);
+
+      // Sync first so AGENTS.md, CLAUDE.md, .agents/skills/, .claude/skills/, .cursor/rules/, .github/ exist
+      const syncRes = runCliProcess(["sync", "--yes"], dir);
+      assert.equal(syncRes.status, 0, syncRes.stderr);
+
+      // 1. Full export via CLI
+      const expRes = runCliProcess(["export", "--out", "my-export.zip"], dir);
+      assert.equal(expRes.status, 0, expRes.stderr);
+      const zipPath = path.join(dir, "my-export.zip");
+      assert.ok(fs.existsSync(zipPath));
+
+      const entries = readZipBuffer(fs.readFileSync(zipPath));
+      const byPath = new Map(entries.map((e) => [e.path, e]));
+
+      // Verify all expected objects are present in ZIP
+      assert.ok(byPath.has("export-manifest.json"));
+      assert.ok(byPath.has(".context/context.json"));
+      assert.ok(byPath.has(".context/AGENTS.md"));
+      assert.ok(byPath.has(".context/rules/api.md"));
+      assert.ok(byPath.has(".context/skills/deploy/SKILL.md"));
+      assert.ok(byPath.has(".context/skills/deploy/scripts/run.sh"));
+      assert.ok(byPath.has(".context/overrides/claude.md"));
+      assert.ok(byPath.has(".context/memory/decisions.md"));
+      assert.ok(byPath.has("AGENTS.md"));
+      assert.ok(byPath.has("CLAUDE.md"));
+      assert.ok(byPath.has(".agents/skills/deploy/SKILL.md"));
+      assert.ok(byPath.has(".claude/skills/deploy/SKILL.md"));
+      assert.ok(byPath.has(".cursor/rules/api.mdc"));
+      assert.ok(byPath.has(".cursor/mcp.json"));
+      assert.ok(byPath.has(".claude/settings.json"));
+      assert.ok(byPath.has(".github/copilot-instructions.md"));
+      assert.ok(byPath.has(".github/instructions/api.instructions.md"));
+
+      // Executable bit preserved on skill script
+      assert.equal(byPath.get(".context/skills/deploy/scripts/run.sh").executable, true);
+      assert.equal(byPath.get(".agents/skills/deploy/scripts/run.sh").executable, true);
+
+      // Verify standard `unzip -t` accepts our ZIP if installed
+      const whichUnzip = spawnSync("which", ["unzip"], { encoding: "utf8" });
+      if (whichUnzip.status === 0) {
+        const testUnzip = spawnSync("unzip", ["-t", zipPath], { encoding: "utf8" });
+        assert.equal(testUnzip.status, 0, `unzip -t failed: ${testUnzip.stdout}\n${testUnzip.stderr}`);
+      }
+
+      // Determinism: exporting twice produces identical ZIP bytes
+      const exp2 = exportContextZip(dir, { outputPath: "my-export-2.zip" });
+      assert.equal(
+        Buffer.compare(
+          fs.readFileSync(zipPath),
+          fs.readFileSync(exp2.outputPath),
+        ),
+        0,
+      );
+
+      // 2. --source-only excludes generated files
+      const srcOnly = runCliProcess(["export", "--source-only", "-o", "source-only.zip"], dir);
+      assert.equal(srcOnly.status, 0, srcOnly.stderr);
+      const srcEntries = readZipBuffer(fs.readFileSync(path.join(dir, "source-only.zip")));
+      const srcPaths = srcEntries.map((e) => e.path);
+      assert.ok(srcPaths.includes(".context/AGENTS.md"));
+      assert.ok(!srcPaths.includes("CLAUDE.md"));
+      assert.ok(!srcPaths.includes(".cursor/rules/api.mdc"));
+
+      // 3. Global export
+      writeFiles(fakeHome, {
+        ".context/AGENTS.md": "# Global Profile\n",
+        ".gemini/AGENTS.md": "# Global Gemini\n",
+        ".claude/CLAUDE.md": "# Global Claude\n",
+      });
+      const globalZip = path.join(dir, "global.zip");
+      const globRes = runCliProcess(
+        ["export", "--global", "--home", fakeHome, "--out", globalZip],
+        dir,
+      );
+      assert.equal(globRes.status, 0, globRes.stderr);
+      const globPaths = readZipBuffer(fs.readFileSync(globalZip)).map((e) => e.path);
+      assert.ok(globPaths.includes(".context/AGENTS.md"));
+      assert.ok(globPaths.includes(".gemini/AGENTS.md"));
+      assert.ok(globPaths.includes(".claude/CLAUDE.md"));
+
+      // 4. Secret detection blocks export unless --allow-secrets
+      writeFiles(dir, {
+        ".context/overrides/cursor.md": "Token: ghp_1234567890abcdefghijklmnopqrstuvwxyz\n",
+      });
+      const blocked = runCliProcess(["export", "--out", "blocked.zip"], dir);
+      assert.equal(blocked.status, 1);
+      assert.match(blocked.stderr, /secret/i);
+      assert.ok(!fs.existsSync(path.join(dir, "blocked.zip")));
+
+      const allowed = runCliProcess(["export", "--allow-secrets", "--out", "allowed.zip"], dir);
+      assert.equal(allowed.status, 0, allowed.stderr);
+      assert.ok(fs.existsSync(path.join(dir, "allowed.zip")));
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+      fs.rmSync(fakeHome, { recursive: true, force: true });
+    }
+  });
+
   it("Antigravity plugin passes `agy plugin validate --strict --json` with zero findings", () => {
     const which = spawnSync("which", ["agy"], { encoding: "utf8" });
     if (which.status !== 0) {
@@ -402,7 +579,7 @@ describe("Memory, Lint, Security, MCP, CLI & Plugin Strict Validation", () => {
     const report = JSON.parse(res.stdout);
     assert.equal(report.name, "ag-context-sync");
     assert.deepEqual(report.findings, []);
-    assert.equal(report.components.skills, 3);
+    assert.equal(report.components.skills, 4);
     assert.equal(report.components.rules, 1);
     assert.equal(report.components.hooks, 1);
     assert.equal(report.components.mcpServers, 1);

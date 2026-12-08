@@ -27,6 +27,12 @@
     "dist/cli.mjs",
     "dist/index.mjs",
     "dist/types",
+    "dist/ag-context-sync",
+    "dist/claude-code-plugin",
+    "dist/codex-plugin",
+    "dist/cursor-plugin",
+    "dist/copilot-bundle",
+    "dist/windsurf-bundle",
     "schema/v1.json",
     "README.md",
     "LICENSE"
