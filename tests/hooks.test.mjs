@@ -14,7 +14,7 @@ const ALL_HOOKS = [
 
 describe("Antigravity Plugin Hook Contracts (N3, F5, F6, F8)", () => {
   for (const script of ALL_HOOKS) {
-    it(`${script}: empty stdin, malformed stdin, and missing .context/ always exit 0 with valid JSON`, () => {
+    it(`${script}: empty stdin, malformed stdin, and missing .ctxsync_context/ always exit 0 with valid JSON`, () => {
       const noCtxDir = createTempRepo("ctxsync-noctx-");
       try {
         for (const payload of [
@@ -43,15 +43,15 @@ describe("Antigravity Plugin Hook Contracts (N3, F5, F6, F8)", () => {
     const dir = createTempRepo();
     try {
       writeFiles(dir, {
-        ".context/context.json": JSON.stringify({
+        ".ctxsync_context/context.json": JSON.stringify({
           targets: ["antigravity", "cursor", "claude", "copilot", "agents-md"],
         }),
-        ".context/rules/api.md":
+        ".ctxsync_context/rules/api.md":
           '---\nid: api\nactivation: files\nfiles: ["src/api/**"]\n---\n\nUse strict schemas.\n',
       });
       syncRepo(dir);
 
-      // Attempt to edit generated .cursor/rules/api.mdc -> DENY naming .context/rules/api.md
+      // Attempt to edit generated .cursor/rules/api.mdc -> DENY naming .ctxsync_context/rules/api.md
       const denyRes = runHookScript("guard-generated.mjs", {
         workspacePaths: [dir],
         toolCall: {
@@ -62,14 +62,14 @@ describe("Antigravity Plugin Hook Contracts (N3, F5, F6, F8)", () => {
       assert.equal(denyRes.status, 0);
       const denyJson = JSON.parse(denyRes.stdout);
       assert.equal(denyJson.decision, "deny");
-      assert.match(denyJson.reason, /\.context\/rules\/api\.md/);
+      assert.match(denyJson.reason, /\.ctxsync_context\/rules\/api\.md/);
 
-      // Edit source .context/rules/api.md -> ALLOW
+      // Edit source .ctxsync_context/rules/api.md -> ALLOW
       const allowSrc = runHookScript("guard-generated.mjs", {
         workspacePaths: [dir],
         toolCall: {
           name: "replace_file_content",
-          args: { TargetFile: path.join(dir, ".context/rules/api.md") },
+          args: { TargetFile: path.join(dir, ".ctxsync_context/rules/api.md") },
         },
       });
       assert.equal(JSON.parse(allowSrc.stdout).decision, "allow");
@@ -88,19 +88,19 @@ describe("Antigravity Plugin Hook Contracts (N3, F5, F6, F8)", () => {
     }
   });
 
-  it("on-source-change.mjs auto-rebuilds generated files when .context/ is edited and skips on error", () => {
+  it("on-source-change.mjs auto-rebuilds generated files when .ctxsync_context/ is edited and skips on error", () => {
     const dir = createTempRepo();
     try {
       writeFiles(dir, {
-        ".context/context.json": JSON.stringify({ targets: ["antigravity", "cursor"] }),
-        ".context/rules/api.md":
+        ".ctxsync_context/context.json": JSON.stringify({ targets: ["antigravity", "cursor"] }),
+        ".ctxsync_context/rules/api.md":
           '---\nid: api\nactivation: files\nfiles: ["src/api/**"]\n---\n\nVersion 1.\n',
       });
       syncRepo(dir);
 
       // Update source
       writeFiles(dir, {
-        ".context/rules/api.md":
+        ".ctxsync_context/rules/api.md":
           '---\nid: api\nactivation: files\nfiles: ["src/api/**"]\n---\n\nVersion 2.\n',
       });
 
@@ -108,7 +108,7 @@ describe("Antigravity Plugin Hook Contracts (N3, F5, F6, F8)", () => {
       const errRes = runHookScript("on-source-change.mjs", {
         workspacePaths: [dir],
         error: "write failed",
-        toolCall: { args: { TargetFile: path.join(dir, ".context/rules/api.md") } },
+        toolCall: { args: { TargetFile: path.join(dir, ".ctxsync_context/rules/api.md") } },
       });
       assert.equal(errRes.status, 0);
       assert.deepEqual(JSON.parse(errRes.stdout), {});
@@ -119,7 +119,7 @@ describe("Antigravity Plugin Hook Contracts (N3, F5, F6, F8)", () => {
       // Hook without error -> rebuilds immediately
       const okRes = runHookScript("on-source-change.mjs", {
         workspacePaths: [dir],
-        toolCall: { args: { TargetFile: path.join(dir, ".context/rules/api.md") } },
+        toolCall: { args: { TargetFile: path.join(dir, ".ctxsync_context/rules/api.md") } },
       });
       assert.equal(okRes.status, 0);
       assert.deepEqual(JSON.parse(okRes.stdout), {});
@@ -136,13 +136,13 @@ describe("Antigravity Plugin Hook Contracts (N3, F5, F6, F8)", () => {
     try {
       const today = new Date().toISOString().slice(0, 10);
       writeFiles(dir, {
-        ".context/context.json": JSON.stringify({
+        ".ctxsync_context/context.json": JSON.stringify({
           targets: ["antigravity", "cursor", "claude"],
           memory: { handoffInjectChars: 2000, stopReminder: false },
         }),
-        ".context/rules/api.md":
+        ".ctxsync_context/rules/api.md":
           '---\nid: api\nactivation: files\nfiles: ["src/**"]\n---\n\nSynced on start.\n',
-        ".context/memory/handoff.md": `# Handoff · updated ${today} 12:00 · Antigravity\n## Goal\nShip webhook retries.\n## Next\n1. Add retry tests.\n`,
+        ".ctxsync_context/memory/handoff.md": `# Handoff · updated ${today} 12:00 · Antigravity\n## Goal\nShip webhook retries.\n## Next\n1. Add retry tests.\n`,
       });
 
       // Run SessionStart -> creates generated files AND injects handoff
@@ -160,7 +160,7 @@ describe("Antigravity Plugin Hook Contracts (N3, F5, F6, F8)", () => {
       assert.ok(
         fs
           .readFileSync(path.join(dir, "CLAUDE.md"), "utf8")
-          .includes("@.context/memory/handoff.md"),
+          .includes("@.ctxsync_context/memory/handoff.md"),
       );
 
       // /fresh bypass -> injects nothing
@@ -172,7 +172,7 @@ describe("Antigravity Plugin Hook Contracts (N3, F5, F6, F8)", () => {
 
       // > 14 days old handoff -> 1-line summary only
       writeFiles(dir, {
-        ".context/memory/handoff.md":
+        ".ctxsync_context/memory/handoff.md":
           "# Handoff · updated 2020-01-01 10:00 · Antigravity\n## Goal\nAncient task details that must not be injected.\n",
       });
       const oldRes = runHookScript("on-session-start.mjs", {
@@ -184,7 +184,7 @@ describe("Antigravity Plugin Hook Contracts (N3, F5, F6, F8)", () => {
 
       // Unresolved merge conflict -> immediately alerts in SessionStart and does not overwrite targets
       writeFiles(dir, {
-        ".context/rules/conflicted.md":
+        ".ctxsync_context/rules/conflicted.md":
           "---\nid: conflicted\nactivation: always\n---\n\n<!-- ctxsync: merge conflict -->\n<!-- Variant from .cursor/rules/c.mdc (cursor) -->\nA\n<!-- Variant from .claude/rules/c.md (claude) -->\nB\n<!-- /ctxsync: merge conflict -->\n",
       });
       const conflictRes = runHookScript("on-session-start.mjs", {
@@ -192,7 +192,7 @@ describe("Antigravity Plugin Hook Contracts (N3, F5, F6, F8)", () => {
       });
       const conflictMsg = JSON.parse(conflictRes.stdout).injectSteps[0].systemMessage.systemMessage;
       assert.match(conflictMsg, /unresolved merge conflict/i);
-      assert.match(conflictMsg, /\.context\/rules\/conflicted\.md/);
+      assert.match(conflictMsg, /\.ctxsync_context\/rules\/conflicted\.md/);
       assert.ok(!fs.existsSync(path.join(dir, ".agents/rules/conflicted.md")));
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
@@ -216,7 +216,7 @@ describe("Antigravity Plugin Hook Contracts (N3, F5, F6, F8)", () => {
 
       // Disabled by default -> returns {}
       writeFiles(dir, {
-        ".context/context.json": JSON.stringify({
+        ".ctxsync_context/context.json": JSON.stringify({
           targets: ["antigravity"],
           memory: { handoffInjectChars: 2000, stopReminder: false },
         }),
@@ -235,7 +235,7 @@ describe("Antigravity Plugin Hook Contracts (N3, F5, F6, F8)", () => {
 
       // Enable stopReminder: true -> fires ONCE
       writeFiles(dir, {
-        ".context/context.json": JSON.stringify({
+        ".ctxsync_context/context.json": JSON.stringify({
           targets: ["antigravity"],
           memory: { handoffInjectChars: 2000, stopReminder: true },
         }),

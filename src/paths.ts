@@ -1,7 +1,7 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
 
-export const CONTEXT_DIR_NAME = ".context";
+export const CONTEXT_DIR_NAME = ".ctxsync_context";
 export const RULE_ID_REGEX = /^[a-z0-9][a-z0-9-]{0,63}$/;
 
 /**
@@ -106,7 +106,7 @@ export function toRepoPath(repoRoot: string, targetPath: string): string | null 
 
 /**
  * Walk upward from one or more starting paths to find the nearest directory
- * containing `.context/`.
+ * containing `.ctxsync_context/`.
  */
 export function findContextRoot(
   startPaths: string | string[] | undefined,

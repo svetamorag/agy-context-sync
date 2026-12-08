@@ -34,10 +34,10 @@ function renderGlobalTargets(model: ContextModel): GeneratedFile[] {
           {
             path: ".gemini/AGENTS.md",
             content: renderMarkdownWithMarker({
-              sources: ["~/.context/AGENTS.md"],
+              sources: ["~/.ctxsync_context/AGENTS.md"],
               body: model.agentsMd.content,
             }),
-            sourceIds: ["~/.context/AGENTS.md"],
+            sourceIds: ["~/.ctxsync_context/AGENTS.md"],
           },
           "antigravity",
         ),
@@ -87,16 +87,16 @@ function renderGlobalTargets(model: ContextModel): GeneratedFile[] {
 }
 
 /**
- * F12: Sync user-global `~/.context/` into `~/.gemini/` and `~/.claude/`.
+ * F12: Sync user-global `~/.ctxsync_context/` into `~/.gemini/` and `~/.claude/`.
  * Strictly writes ONLY inside `homeDir` allow-listed `.gemini/` and `.claude/` subpaths
  * and requires explicit `confirmed: true` (CLI `--global --yes`) when not in dry-run mode.
  */
 export function syncGlobalProfile(options: GlobalSyncOptions = {}): GlobalSyncResult {
   const homeDir = path.resolve(options.homeDir ?? os.homedir());
-  const globalContextDir = path.join(homeDir, ".context");
+  const globalContextDir = path.join(homeDir, ".ctxsync_context");
   if (!fs.existsSync(globalContextDir) || !fs.statSync(globalContextDir).isDirectory()) {
     throw new Error(
-      `Global profile not found at ${globalContextDir}. Create ~/.context/ (or run "ctxsync init --global") first.`,
+      `Global profile not found at ${globalContextDir}. Create ~/.ctxsync_context/ (or run "ctxsync init --global") first.`,
     );
   }
 

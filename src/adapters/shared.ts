@@ -10,7 +10,7 @@ const MARKER_REGEX =
  */
 export function makeMarker(sources: string[]): string {
   const unique = Array.from(new Set(sources.map(toPosixPath))).sort(compareStrings);
-  const srcList = unique.length > 0 ? unique.join(", ") : ".context/";
+  const srcList = unique.length > 0 ? unique.join(", ") : ".ctxsync_context/";
   return `<!-- ctxsync: generated from ${srcList} — edit the source, then run \`npx ctxsync sync\` -->`;
 }
 
@@ -108,7 +108,7 @@ export function isAlwaysRuleInlinedInAgentsMd(rule: Rule, model: ContextModel): 
 }
 
 /**
- * Render skill directories (`.context/skills/<name>/**`) to a target prefix
+ * Render skill directories (`.ctxsync_context/skills/<name>/**`) to a target prefix
  * such as `.agents/skills` or `.claude/skills`.
  * Inserts the ctxsync marker inside `SKILL.md` right after frontmatter while keeping
  * scripts and binary files byte-identical.

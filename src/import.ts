@@ -161,7 +161,7 @@ function copySkillDirToContext(
 }
 
 /**
- * Import existing rules & skills from IDE folders into `.context/`.
+ * Import existing rules & skills from IDE folders into `.ctxsync_context/`.
  * - Deduplicates identical/near-identical rules (similarity >= 90%)
  * - Preserves partially conflicting variants with `<!-- ctxsync: merge conflict -->`
  * - Never deletes original files (first `ctxsync sync --yes` replaces them after review)
@@ -192,7 +192,7 @@ export function importExistingRules(
     }
   }
 
-  // 1. Ensure .context/context.json exists
+  // 1. Ensure .ctxsync_context/context.json exists
   const configRel = `${CONTEXT_DIR_NAME}/context.json`;
   const configAbs = assertInsideRoot(resolvedRoot, configRel);
   let createdConfig = false;
@@ -211,7 +211,7 @@ export function importExistingRules(
     }
   }
 
-  // 2. Merge root instructions into .context/AGENTS.md
+  // 2. Merge root instructions into .ctxsync_context/AGENTS.md
   let agentsMdWritten = false;
   let agentsMdHasConflict = false;
   const conflicts: UnresolvedMergeConflict[] = [];

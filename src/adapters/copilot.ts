@@ -82,7 +82,7 @@ function parseCopilotInstructionsFile(
           body,
           fromAdapter: "copilot",
           originPath,
-          markerSources: [`.context/rules/${currentRuleId}.md`],
+          markerSources: [`.ctxsync_context/rules/${currentRuleId}.md`],
         });
       }
       currentRuleId = null;
@@ -286,7 +286,7 @@ export const copilotAdapter: Adapter = {
 
     if (model.memory.decisions) {
       sections.push(
-        `<!-- ctxsync:section decisions -->\n## Project Memory\n\nBefore architectural decisions or selecting libraries, read \`.context/memory/decisions.md\` or call \`memory_search\`.\n<!-- /ctxsync:section -->`,
+        `<!-- ctxsync:section decisions -->\n## Project Memory\n\nBefore architectural decisions or selecting libraries, read \`.ctxsync_context/memory/decisions.md\` or call \`memory_search\`.\n<!-- /ctxsync:section -->`,
       );
       sources.push(model.memory.decisions.sourcePath);
     }

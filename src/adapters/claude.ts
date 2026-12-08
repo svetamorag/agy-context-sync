@@ -131,10 +131,10 @@ function parseSingleClaudeFile(
       .split("\n")
       .filter((line) => {
         const t = line.trim();
-        if (t === "@AGENTS.md" || t === "@.context/memory/handoff.md") return false;
+        if (t === "@AGENTS.md" || t === "@.ctxsync_context/memory/handoff.md") return false;
         if (/^- If .+ — read `\.claude\/context\/[a-z0-9-]+\.md`\.$/.test(t)) return false;
         if (t === "## Contextual Rules (load on demand)" || t === "## Project Memory") return false;
-        if (t.includes("`.context/memory/decisions.md`")) return false;
+        if (t.includes("`.ctxsync_context/memory/decisions.md`")) return false;
         return true;
       });
     const body = meaningfulLines.join("\n").trim();
@@ -249,13 +249,13 @@ export const claudeAdapter: Adapter = {
     }
 
     if (model.memory.handoff) {
-      claudeSections.push("@.context/memory/handoff.md");
+      claudeSections.push("@.ctxsync_context/memory/handoff.md");
       claudeSources.push(model.memory.handoff.sourcePath);
     }
 
     if (model.memory.decisions) {
       claudeSections.push(
-        "## Project Memory\n\nBefore architectural decisions or choosing libraries, read `.context/memory/decisions.md` or call `memory_search`.",
+        "## Project Memory\n\nBefore architectural decisions or choosing libraries, read `.ctxsync_context/memory/decisions.md` or call `memory_search`.",
       );
       claudeSources.push(model.memory.decisions.sourcePath);
     }

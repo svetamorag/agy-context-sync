@@ -4,7 +4,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 [![Node >= 20](https://img.shields.io/badge/node-%3E%3D20-brightgreen.svg)](https://nodejs.org)
 
-**One `.context/` folder as the single source of truth for AI coding rules, Agent Skills, and project memory—deterministically compiled into native files, hooks, and MCP plugins for Antigravity, Claude Code, Codex, Grok Build, Cursor, GitHub Copilot, and Windsurf.**
+**One `.ctxsync_context/` folder as the single source of truth for AI coding rules, Agent Skills, and project memory—deterministically compiled into native files, hooks, and MCP plugins for Antigravity, Claude Code, Codex, Grok Build, Cursor, GitHub Copilot, and Windsurf.**
 
 Local-first · Zero runtime dependencies · Zero network calls · Zero telemetry · MIT licensed.
 
@@ -12,7 +12,7 @@ Local-first · Zero runtime dependencies · Zero network calls · Zero telemetry
 
 ## See It in 10 Seconds
 
-Edit one rule in `.context/rules/database.md`:
+Edit one rule in `.ctxsync_context/rules/database.md`:
 
 ```markdown
 ---
@@ -28,7 +28,7 @@ Run `ctxsync sync --yes` (or let the plugin's `PostToolUse` hook run it automati
 
 ```text
   create  AGENTS.md                              # Antigravity, Codex, Grok, Cursor, Copilot
-  create  CLAUDE.md                              # Imports @AGENTS.md + @.context/memory/handoff.md
+  create  CLAUDE.md                              # Imports @AGENTS.md + @.ctxsync_context/memory/handoff.md
   create  .agents/rules/database.md              # Antigravity (trigger: glob)
   create  .claude/rules/database.md              # Claude Code (paths: [...])
   create  .cursor/rules/database.mdc             # Cursor (globs + alwaysApply)
@@ -56,7 +56,7 @@ npm ci && npm run build && npm link
 
 ### 2. Opt a repository in (`init` or `import`) and choose targets
 
-Installing the plugin never creates `.context/` automatically—it stays silent in repos you don't opt in. To set up a repository:
+Installing the plugin never creates `.ctxsync_context/` automatically—it stays silent in repos you don't opt in. To set up a repository:
 
 ```bash
 cd /path/to/your-project
@@ -68,7 +68,7 @@ ctxsync init
 ctxsync import
 ```
 
-Edit **`.context/context.json`** to choose which harnesses to generate for (5 are enabled by default; add `codex`, `grok`, or `windsurf` as needed):
+Edit **`.ctxsync_context/context.json`** to choose which harnesses to generate for (5 are enabled by default; add `codex`, `grok`, or `windsurf` as needed):
 
 ```json
 {
@@ -76,11 +76,11 @@ Edit **`.context/context.json`** to choose which harnesses to generate for (5 ar
 }
 ```
 
-Then compile and commit `.context/` alongside the generated files:
+Then compile and commit `.ctxsync_context/` alongside the generated files:
 
 ```bash
 ctxsync sync --yes
-git add .context AGENTS.md CLAUDE.md .agents .cursor .claude .github
+git add .ctxsync_context AGENTS.md CLAUDE.md .agents .cursor .claude .github
 git commit -m "Add shared agent context"
 ```
 
@@ -98,7 +98,7 @@ ctxsync install copilot       # .vscode/mcp.json + .github/hooks/ + skills/ + pr
 ctxsync install windsurf      # ~/.codeium/windsurf/ MCP + Cascade hooks
 ```
 
-Install once globally and it activates in every repo with `.context/` (silent everywhere else)—or run `ctxsync install all --project` to commit repo-local configs for zero teammate setup.
+Install once globally and it activates in every repo with `.ctxsync_context/` (silent everywhere else)—or run `ctxsync install all --project` to commit repo-local configs for zero teammate setup.
 
 ---
 
@@ -111,7 +111,7 @@ Install once globally and it activates in every repo with `.context/` (silent ev
 | **Simple rule copiers** *(e.g. Ruler, rulesync)* | Yes | Partial | No | No | No |
 | **Code Agents Context Sync (`ctxsync`)** | **Yes (idiomatic per tool)** | **Yes (7 harnesses)** | **Yes (SHA-256 lock + `adopt`)** | **Yes (fail-open hooks)** | **Yes (`ctx` MCP + `/remember` + `/handoff`)** |
 
-- **No silent overwrites:** A SHA-256 `.sync-lock.json` distinguishes untouched generated files from manual teammate edits (`conflict`) and pre-existing unmanaged files (`foreign`). If a teammate edits `.cursor/rules/api.mdc` directly in a PR, run `ctxsync adopt .cursor/rules/api.mdc` to pull it back into `.context/` and re-sync every other harness.
+- **No silent overwrites:** A SHA-256 `.sync-lock.json` distinguishes untouched generated files from manual teammate edits (`conflict`) and pre-existing unmanaged files (`foreign`). If a teammate edits `.cursor/rules/api.mdc` directly in a PR, run `ctxsync adopt .cursor/rules/api.mdc` to pull it back into `.ctxsync_context/` and re-sync every other harness.
 - **No LLM in the compiler:** Pure deterministic Node.js (`<= 300ms` for 50 rules, byte-identical LF output across macOS/Linux/Windows) so `ctxsync sync --check` is reliable in CI and `.git/hooks/pre-commit`.
 - **Built-in guardrails:** Secret scanning blocks leaked keys before writing or exporting; path traversal and symlink escapes outside the repo root are rejected; MCP exposes 8 tools and intentionally has no rule-deletion tool.
 

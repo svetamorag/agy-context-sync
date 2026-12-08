@@ -77,7 +77,7 @@ export const grokAdapter: Adapter = {
 
     if (model.memory.decisions) {
       sections.push(
-        "Before architectural decisions or selecting libraries, read `.context/memory/decisions.md` or call `memory_search`.",
+        "Before architectural decisions or selecting libraries, read `.ctxsync_context/memory/decisions.md` or call `memory_search`.",
       );
       sources.push(model.memory.decisions.sourcePath);
     }

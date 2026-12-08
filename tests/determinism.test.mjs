@@ -10,13 +10,13 @@ describe("Determinism (N1)", () => {
     const dir = createTempRepo();
     try {
       writeFiles(dir, {
-        ".context/context.json": JSON.stringify({
+        ".ctxsync_context/context.json": JSON.stringify({
           targets: ["antigravity", "cursor", "claude", "copilot", "agents-md"],
         }),
-        ".context/AGENTS.md": "# Title\r\n\r\nLine 1\r\nLine 2\r\n\r\n",
-        ".context/rules/z-last.md":
+        ".ctxsync_context/AGENTS.md": "# Title\r\n\r\nLine 1\r\nLine 2\r\n\r\n",
+        ".ctxsync_context/rules/z-last.md":
           "---\r\nid: z-last\r\nactivation: always\r\n---\r\n\r\nRule Z\r\n",
-        ".context/rules/a-first.md":
+        ".ctxsync_context/rules/a-first.md":
           "---\r\nid: a-first\r\nactivation: always\r\n---\r\n\r\nRule A\r\n",
       });
 
@@ -41,13 +41,13 @@ describe("Determinism (N1)", () => {
     const dir = createTempRepo();
     try {
       writeFiles(dir, {
-        ".context/context.json": JSON.stringify({
+        ".ctxsync_context/context.json": JSON.stringify({
           targets: ["antigravity", "cursor", "claude", "copilot", "agents-md"],
         }),
-        ".context/AGENTS.md": "# Project\n",
-        ".context/rules/api.md":
+        ".ctxsync_context/AGENTS.md": "# Project\n",
+        ".ctxsync_context/rules/api.md":
           '---\nid: api\nactivation: files\nfiles: ["src/api/**"]\n---\n\nUse strict JSON responses.\n',
-        ".context/rules/auto-rule.md":
+        ".ctxsync_context/rules/auto-rule.md":
           "---\nid: auto-rule\nactivation: auto\ndescription: When adding endpoints\n---\n\nDocument OpenAPI schemas.\n",
       });
 
@@ -55,7 +55,7 @@ describe("Determinism (N1)", () => {
       assert.ok(first.written.length > 0);
 
       const lockBefore = fs.readFileSync(
-        path.join(dir, ".context/.sync-lock.json"),
+        path.join(dir, ".ctxsync_context/.sync-lock.json"),
         "utf8",
       );
 
@@ -66,7 +66,7 @@ describe("Determinism (N1)", () => {
       assert.equal(second.skippedForeign.length, 0);
 
       const lockAfter = fs.readFileSync(
-        path.join(dir, ".context/.sync-lock.json"),
+        path.join(dir, ".ctxsync_context/.sync-lock.json"),
         "utf8",
       );
       assert.equal(lockAfter, lockBefore);
@@ -86,14 +86,14 @@ describe("Determinism (N1)", () => {
       const rB = "---\nid: beta\nactivation: auto\ndescription: Beta work\n---\n\nBeta\n";
 
       writeFiles(dir1, {
-        ".context/context.json": cfg,
-        ".context/rules/alpha.md": rA,
-        ".context/rules/beta.md": rB,
+        ".ctxsync_context/context.json": cfg,
+        ".ctxsync_context/rules/alpha.md": rA,
+        ".ctxsync_context/rules/beta.md": rB,
       });
       writeFiles(dir2, {
-        ".context/context.json": cfg,
-        ".context/rules/beta.md": rB,
-        ".context/rules/alpha.md": rA,
+        ".ctxsync_context/context.json": cfg,
+        ".ctxsync_context/rules/beta.md": rB,
+        ".ctxsync_context/rules/alpha.md": rA,
       });
 
       const out1 = renderAllAdapters(loadContextModel(dir1));

@@ -1,7 +1,7 @@
 ---
 name: handoff
 description: >-
-  Summarize the current work session and update .context/memory/handoff.md via
+  Summarize the current work session and update .ctxsync_context/memory/handoff.md via
   the memory_handoff MCP tool so the next session in Antigravity, Claude Code,
   Cursor, or GitHub Copilot can pick up immediately without re-explaining context.
 disable-model-invocation: true
@@ -29,4 +29,4 @@ Use this workflow when the user invokes `/handoff` or asks to write a handoff no
 
 4. **Write & sync via MCP**:
    - After user approval, call the `memory_handoff` MCP tool with `goal`, `done`, `next`, optional `doNotTouch`, optional `questions`, and `source: "Antigravity"`.
-   - `memory_handoff` overwrites `.context/memory/handoff.md` and syncs updates to all enabled targets (Cursor `ctx-handoff.mdc`, Copilot `copilot-instructions.md`, Claude Code `@.context/memory/handoff.md`).
+   - `memory_handoff` overwrites `.ctxsync_context/memory/handoff.md` and syncs updates to all enabled targets (Cursor `ctx-handoff.mdc`, Copilot `copilot-instructions.md`, Claude Code `@.ctxsync_context/memory/handoff.md`).

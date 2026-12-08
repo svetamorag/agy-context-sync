@@ -190,7 +190,7 @@ export const antigravityAdapter: Adapter = {
         {
           key: "description",
           value:
-            "Before making architectural decisions or choosing libraries, consult project decisions in .context/memory/decisions.md or call memory_search.",
+            "Before making architectural decisions or choosing libraries, consult project decisions in .ctxsync_context/memory/decisions.md or call memory_search.",
         },
       ]);
       out.push(
@@ -201,7 +201,7 @@ export const antigravityAdapter: Adapter = {
               frontmatter: fm,
               sources: [model.memory.decisions.sourcePath],
               body:
-                "Before proposing architectural changes, data-model choices, or new dependencies, read `.context/memory/decisions.md` or call the `memory_search` MCP tool so established project decisions are respected.",
+                "Before proposing architectural changes, data-model choices, or new dependencies, read `.ctxsync_context/memory/decisions.md` or call the `memory_search` MCP tool so established project decisions are respected.",
             }),
             sourceIds: [model.memory.decisions.sourcePath],
           },

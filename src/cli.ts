@@ -41,15 +41,15 @@ Usage:
   ctxsync <command> [options]
 
 Commands:
-  init [--global]                    Initialize .context/ (or ~/.context/ with --global)
-  import [--from a,b] [--dry-run]    Import existing IDE rules & skills into .context/
+  init [--global]                    Initialize .ctxsync_context/ (or ~/.ctxsync_context/ with --global)
+  import [--from a,b] [--dry-run]    Import existing IDE rules & skills into .ctxsync_context/
   sync [--check] [--dry-run] [--yes] [--force] [--global]
-                                     Sync .context/ to all configured IDE targets
+                                     Sync .ctxsync_context/ to all configured IDE targets
   diff                               Show unified diff of what sync would change
-  adopt <file>                       Pull manual edits from a generated file back into .context/
+  adopt <file>                       Pull manual edits from a generated file back into .ctxsync_context/
   explain <file>                     Show which rules apply to <file> in each target tool
   lint                               Check size limits, always-on budget, descriptions, conflicts, secrets
-  watch [--yes]                      Watch .context/ and re-sync automatically on edits
+  watch [--yes]                      Watch .ctxsync_context/ and re-sync automatically on edits
   hook install                       Install \`ctxsync sync --check\` into .git/hooks/pre-commit
   install <harness|all> [--global|--project] [--dry-run]
                                      Install native plugin/hooks/MCP/skills for a harness
@@ -57,7 +57,7 @@ Commands:
   uninstall <harness|all> [--global|--project] [--dry-run]
                                      Remove ctxsync plugin/hooks/MCP/skills for a harness
   mcp                                Run the MCP server over stdio
-  doctor [--mcp]                     Diagnose .context/, drift, degradations, plugin status (& MCP snippets)
+  doctor [--mcp]                     Diagnose .ctxsync_context/, drift, degradations, plugin status (& MCP snippets)
   export [--out <file.zip>] [--source-only] [--global] [--allow-secrets]
                                      Export skills, AGENTS.md/CLAUDE.md, rules, memory & configs as a ZIP package
   eject                              Remove ctxsync markers and .sync-lock.json cleanly
@@ -183,13 +183,13 @@ export async function runCli(argv: string[]): Promise<number> {
           `${dryRun ? "[dry-run] " : ""}Discovered ${res.totalDiscovered} rule entries.\n`,
         );
         if (res.createdConfig) {
-          process.stdout.write(`  + .context/context.json\n`);
+          process.stdout.write(`  + .ctxsync_context/context.json\n`);
         }
         if (res.agentsMdWritten) {
           const agentsConflict = res.agentsMdHasConflict
             ? " [MERGE CONFLICT — action required]"
             : "";
-          process.stdout.write(`  + .context/AGENTS.md${agentsConflict}\n`);
+          process.stdout.write(`  + .ctxsync_context/AGENTS.md${agentsConflict}\n`);
         }
         for (const group of res.rules) {
           const dupNote =
@@ -204,7 +204,7 @@ export async function runCli(argv: string[]): Promise<number> {
           );
         }
         for (const skill of res.skillsImported) {
-          process.stdout.write(`  + .context/skills/${skill}/\n`);
+          process.stdout.write(`  + .ctxsync_context/skills/${skill}/\n`);
         }
 
         if (res.conflicts.length > 0) {
@@ -214,7 +214,7 @@ export async function runCli(argv: string[]): Promise<number> {
           );
         } else {
           process.stdout.write(
-            `\nOriginals were NOT deleted. Review .context/, then run:\n  npx ctxsync sync --dry-run\n  npx ctxsync sync --yes\n`,
+            `\nOriginals were NOT deleted. Review .ctxsync_context/, then run:\n  npx ctxsync sync --dry-run\n  npx ctxsync sync --yes\n`,
           );
         }
         return 0;
@@ -252,7 +252,7 @@ export async function runCli(argv: string[]): Promise<number> {
           process.stderr.write(formatMergeConflictsReport(mergeConflicts) + "\n");
           if (check) {
             process.stderr.write(
-              `\nSync check failed: resolve unresolved merge conflict(s) in .context/ before syncing.\n`,
+              `\nSync check failed: resolve unresolved merge conflict(s) in .ctxsync_context/ before syncing.\n`,
             );
             return 1;
           }
@@ -296,7 +296,7 @@ export async function runCli(argv: string[]): Promise<number> {
           }
           if (hasError || checkPlanHasDrift(plan)) {
             process.stderr.write(
-              `\nSync check failed: generated files are out of sync with .context/.\nRun \`npx ctxsync sync\` (or \`npx ctxsync adopt <file>\` to keep a manual edit).\n`,
+              `\nSync check failed: generated files are out of sync with .ctxsync_context/.\nRun \`npx ctxsync sync\` (or \`npx ctxsync adopt <file>\` to keep a manual edit).\n`,
             );
             return 1;
           }
@@ -457,7 +457,7 @@ export async function runCli(argv: string[]): Promise<number> {
       case "watch": {
         const root = resolveRepo(flags, true);
         const yes = flags.yes === true;
-        process.stdout.write(`Watching ${path.join(root, ".context")} for changes (Ctrl+C to stop)...\n`);
+        process.stdout.write(`Watching ${path.join(root, ".ctxsync_context")} for changes (Ctrl+C to stop)...\n`);
         const handle = watchContext(root, {
           yes,
           onSync: (msg) => process.stdout.write(`${msg}\n`),
@@ -585,7 +585,7 @@ export async function runCli(argv: string[]): Promise<number> {
         const root = resolveRepo(flags, true);
         const res = ejectRepo(root);
         process.stdout.write(
-          `Ejected ctxsync: stripped markers from ${res.strippedFiles.length} file(s)${res.lockRemoved ? ", removed .context/.sync-lock.json" : ""}.\n`,
+          `Ejected ctxsync: stripped markers from ${res.strippedFiles.length} file(s)${res.lockRemoved ? ", removed .ctxsync_context/.sync-lock.json" : ""}.\n`,
         );
         for (const f of res.strippedFiles) {
           process.stdout.write(`  cleaned  ${f}\n`);

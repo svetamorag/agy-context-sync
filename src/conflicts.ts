@@ -104,8 +104,8 @@ export function parseMergeConflictsInText(
 }
 
 /**
- * Find all unresolved merge conflicts across `.context/AGENTS.md`, `.context/rules/*.md`,
- * and `.context/overrides/*.md`.
+ * Find all unresolved merge conflicts across `.ctxsync_context/AGENTS.md`, `.ctxsync_context/rules/*.md`,
+ * and `.ctxsync_context/overrides/*.md`.
  */
 export function findUnresolvedMergeConflicts(
   model: ContextModel,
@@ -142,7 +142,7 @@ export function formatMergeConflictsReport(
 
   const lines: string[] = [
     "",
-    `! ACTION REQUIRED: ${conflicts.length} unresolved merge conflict(s) in .context/`,
+    `! ACTION REQUIRED: ${conflicts.length} unresolved merge conflict(s) in .ctxsync_context/`,
   ];
 
   for (const conflict of conflicts) {
@@ -178,7 +178,7 @@ export function formatMergeConflictsReport(
   lines.push("");
   lines.push("  How to resolve:");
   lines.push(
-    "    1. Open the file(s) above, merge shared rules, move tool-specific text to .context/overrides/<tool>.md, and remove the `<!-- ctxsync: merge conflict -->` block.",
+    "    1. Open the file(s) above, merge shared rules, move tool-specific text to .ctxsync_context/overrides/<tool>.md, and remove the `<!-- ctxsync: merge conflict -->` block.",
   );
   lines.push(
     "    2. Or ask your Antigravity / IDE agent in chat (e.g. run /sync-context) to reconcile the variants for you.",

@@ -2,57 +2,57 @@
   ".agents/rules/billing-ru.md": {
     "adapter": "antigravity",
     "sources": [
-      ".context/rules/billing-ru.md"
+      ".ctxsync_context/rules/billing-ru.md"
     ],
     "degraded": null,
-    "content": "---\ntrigger: glob\ndescription: Правила расчёта денег 💰\nglobs: \"src/billing/**/*.ts\"\n---\n<!-- ctxsync: generated from .context/rules/billing-ru.md — edit the source, then run `npx ctxsync sync` -->\n\n- Деньги — целые копейки (`Int`), никогда `Float` 🚫.\n"
+    "content": "---\ntrigger: glob\ndescription: Правила расчёта денег 💰\nglobs: \"src/billing/**/*.ts\"\n---\n<!-- ctxsync: generated from .ctxsync_context/rules/billing-ru.md — edit the source, then run `npx ctxsync sync` -->\n\n- Деньги — целые копейки (`Int`), никогда `Float` 🚫.\n"
   },
   ".claude/rules/billing-ru.md": {
     "adapter": "claude",
     "sources": [
-      ".context/rules/billing-ru.md"
+      ".ctxsync_context/rules/billing-ru.md"
     ],
     "degraded": null,
-    "content": "---\npaths:\n  - \"src/billing/**/*.ts\"\n---\n<!-- ctxsync: generated from .context/rules/billing-ru.md — edit the source, then run `npx ctxsync sync` -->\n\n- Деньги — целые копейки (`Int`), никогда `Float` 🚫.\n"
+    "content": "---\npaths:\n  - \"src/billing/**/*.ts\"\n---\n<!-- ctxsync: generated from .ctxsync_context/rules/billing-ru.md — edit the source, then run `npx ctxsync sync` -->\n\n- Деньги — целые копейки (`Int`), никогда `Float` 🚫.\n"
   },
   ".cursor/rules/billing-ru.mdc": {
     "adapter": "cursor",
     "sources": [
-      ".context/rules/billing-ru.md"
+      ".ctxsync_context/rules/billing-ru.md"
     ],
     "degraded": null,
-    "content": "---\ndescription: Правила расчёта денег 💰\nglobs: \"src/billing/**/*.ts\"\nalwaysApply: false\n---\n<!-- ctxsync: generated from .context/rules/billing-ru.md — edit the source, then run `npx ctxsync sync` -->\n\n- Деньги — целые копейки (`Int`), никогда `Float` 🚫.\n"
+    "content": "---\ndescription: Правила расчёта денег 💰\nglobs: \"src/billing/**/*.ts\"\nalwaysApply: false\n---\n<!-- ctxsync: generated from .ctxsync_context/rules/billing-ru.md — edit the source, then run `npx ctxsync sync` -->\n\n- Деньги — целые копейки (`Int`), никогда `Float` 🚫.\n"
   },
   ".github/copilot-instructions.md": {
     "adapter": "copilot",
     "sources": [
-      ".context/AGENTS.md"
+      ".ctxsync_context/AGENTS.md"
     ],
     "degraded": null,
-    "content": "<!-- ctxsync: generated from .context/AGENTS.md — edit the source, then run `npx ctxsync sync` -->\n\n# Правила проекта 🚀\n\nПиши чистый код без магии.\n"
+    "content": "<!-- ctxsync: generated from .ctxsync_context/AGENTS.md — edit the source, then run `npx ctxsync sync` -->\n\n# Правила проекта 🚀\n\nПиши чистый код без магии.\n"
   },
   ".github/instructions/billing-ru.instructions.md": {
     "adapter": "copilot",
     "sources": [
-      ".context/rules/billing-ru.md"
+      ".ctxsync_context/rules/billing-ru.md"
     ],
     "degraded": null,
-    "content": "---\napplyTo: \"src/billing/**/*.ts\"\n---\n<!-- ctxsync: generated from .context/rules/billing-ru.md — edit the source, then run `npx ctxsync sync` -->\n\n- Деньги — целые копейки (`Int`), никогда `Float` 🚫.\n"
+    "content": "---\napplyTo: \"src/billing/**/*.ts\"\n---\n<!-- ctxsync: generated from .ctxsync_context/rules/billing-ru.md — edit the source, then run `npx ctxsync sync` -->\n\n- Деньги — целые копейки (`Int`), никогда `Float` 🚫.\n"
   },
   "AGENTS.md": {
     "adapter": "agents-md",
     "sources": [
-      ".context/AGENTS.md"
+      ".ctxsync_context/AGENTS.md"
     ],
     "degraded": null,
-    "content": "<!-- ctxsync: generated from .context/AGENTS.md — edit the source, then run `npx ctxsync sync` -->\n\n# Правила проекта 🚀\n\nПиши чистый код без магии.\n"
+    "content": "<!-- ctxsync: generated from .ctxsync_context/AGENTS.md — edit the source, then run `npx ctxsync sync` -->\n\n# Правила проекта 🚀\n\nПиши чистый код без магии.\n"
   },
   "CLAUDE.md": {
     "adapter": "claude",
     "sources": [
-      ".context/AGENTS.md"
+      ".ctxsync_context/AGENTS.md"
     ],
     "degraded": null,
-    "content": "<!-- ctxsync: generated from .context/AGENTS.md — edit the source, then run `npx ctxsync sync` -->\n\n@AGENTS.md\n"
+    "content": "<!-- ctxsync: generated from .ctxsync_context/AGENTS.md — edit the source, then run `npx ctxsync sync` -->\n\n@AGENTS.md\n"
   }
 }

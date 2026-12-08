@@ -2,9 +2,9 @@
   ".agents/rules/ag-only.md": {
     "adapter": "antigravity",
     "sources": [
-      ".context/rules/ag-only.md"
+      ".ctxsync_context/rules/ag-only.md"
     ],
     "degraded": null,
-    "content": "---\ntrigger: always_on\n---\n<!-- ctxsync: generated from .context/rules/ag-only.md — edit the source, then run `npx ctxsync sync` -->\n\nAntigravity-only always rule.\n"
+    "content": "---\ntrigger: always_on\n---\n<!-- ctxsync: generated from .ctxsync_context/rules/ag-only.md — edit the source, then run `npx ctxsync sync` -->\n\nAntigravity-only always rule.\n"
   }
 }

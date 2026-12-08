@@ -2,33 +2,33 @@
   ".agents/rules/win-paths.md": {
     "adapter": "antigravity",
     "sources": [
-      ".context/rules/win-paths.md"
+      ".ctxsync_context/rules/win-paths.md"
     ],
     "degraded": null,
-    "content": "---\ntrigger: glob\nglobs: \"src/billing/**/*.ts, migrations/**/*.sql\"\n---\n<!-- ctxsync: generated from .context/rules/win-paths.md — edit the source, then run `npx ctxsync sync` -->\n\nWindows globs test.\n"
+    "content": "---\ntrigger: glob\nglobs: \"src/billing/**/*.ts, migrations/**/*.sql\"\n---\n<!-- ctxsync: generated from .ctxsync_context/rules/win-paths.md — edit the source, then run `npx ctxsync sync` -->\n\nWindows globs test.\n"
   },
   ".claude/rules/win-paths.md": {
     "adapter": "claude",
     "sources": [
-      ".context/rules/win-paths.md"
+      ".ctxsync_context/rules/win-paths.md"
     ],
     "degraded": null,
-    "content": "---\npaths:\n  - \"src/billing/**/*.ts\"\n  - \"migrations/**/*.sql\"\n---\n<!-- ctxsync: generated from .context/rules/win-paths.md — edit the source, then run `npx ctxsync sync` -->\n\nWindows globs test.\n"
+    "content": "---\npaths:\n  - \"src/billing/**/*.ts\"\n  - \"migrations/**/*.sql\"\n---\n<!-- ctxsync: generated from .ctxsync_context/rules/win-paths.md — edit the source, then run `npx ctxsync sync` -->\n\nWindows globs test.\n"
   },
   ".cursor/rules/win-paths.mdc": {
     "adapter": "cursor",
     "sources": [
-      ".context/rules/win-paths.md"
+      ".ctxsync_context/rules/win-paths.md"
     ],
     "degraded": null,
-    "content": "---\nglobs: \"src/billing/**/*.ts,migrations/**/*.sql\"\nalwaysApply: false\n---\n<!-- ctxsync: generated from .context/rules/win-paths.md — edit the source, then run `npx ctxsync sync` -->\n\nWindows globs test.\n"
+    "content": "---\nglobs: \"src/billing/**/*.ts,migrations/**/*.sql\"\nalwaysApply: false\n---\n<!-- ctxsync: generated from .ctxsync_context/rules/win-paths.md — edit the source, then run `npx ctxsync sync` -->\n\nWindows globs test.\n"
   },
   ".github/instructions/win-paths.instructions.md": {
     "adapter": "copilot",
     "sources": [
-      ".context/rules/win-paths.md"
+      ".ctxsync_context/rules/win-paths.md"
     ],
     "degraded": null,
-    "content": "---\napplyTo: \"src/billing/**/*.ts,migrations/**/*.sql\"\n---\n<!-- ctxsync: generated from .context/rules/win-paths.md — edit the source, then run `npx ctxsync sync` -->\n\nWindows globs test.\n"
+    "content": "---\napplyTo: \"src/billing/**/*.ts,migrations/**/*.sql\"\n---\n<!-- ctxsync: generated from .ctxsync_context/rules/win-paths.md — edit the source, then run `npx ctxsync sync` -->\n\nWindows globs test.\n"
   }
 }

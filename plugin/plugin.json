@@ -6,7 +6,7 @@
   "description": "One source for rules, skills and project memory, synced to Antigravity, Cursor, Claude Code and Copilot. Local, no telemetry.",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [
-    "Import the rules this repo already has into .context",
+    "Import the rules this repo already has into .ctxsync_context",
     "Write a handoff of what we did today",
     "Which rules apply to src/billing/invoice.ts?"
   ],

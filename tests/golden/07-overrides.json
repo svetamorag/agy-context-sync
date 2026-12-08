@@ -2,43 +2,43 @@
   ".agents/rules/ctx-antigravity.md": {
     "adapter": "antigravity",
     "sources": [
-      ".context/overrides/antigravity.md"
+      ".ctxsync_context/overrides/antigravity.md"
     ],
     "degraded": null,
-    "content": "---\ntrigger: always_on\n---\n<!-- ctxsync: generated from .context/overrides/antigravity.md — edit the source, then run `npx ctxsync sync` -->\n\nUse Antigravity subagents for parallel checks.\n"
+    "content": "---\ntrigger: always_on\n---\n<!-- ctxsync: generated from .ctxsync_context/overrides/antigravity.md — edit the source, then run `npx ctxsync sync` -->\n\nUse Antigravity subagents for parallel checks.\n"
   },
   ".cursor/rules/ctx-cursor.mdc": {
     "adapter": "cursor",
     "sources": [
-      ".context/overrides/cursor.md"
+      ".ctxsync_context/overrides/cursor.md"
     ],
     "degraded": null,
-    "content": "---\nalwaysApply: true\n---\n<!-- ctxsync: generated from .context/overrides/cursor.md — edit the source, then run `npx ctxsync sync` -->\n\nPrefer Composer diff previews.\n"
+    "content": "---\nalwaysApply: true\n---\n<!-- ctxsync: generated from .ctxsync_context/overrides/cursor.md — edit the source, then run `npx ctxsync sync` -->\n\nPrefer Composer diff previews.\n"
   },
   ".github/copilot-instructions.md": {
     "adapter": "copilot",
     "sources": [
-      ".context/AGENTS.md",
-      ".context/overrides/copilot.md"
+      ".ctxsync_context/AGENTS.md",
+      ".ctxsync_context/overrides/copilot.md"
     ],
     "degraded": null,
-    "content": "<!-- ctxsync: generated from .context/AGENTS.md, .context/overrides/copilot.md — edit the source, then run `npx ctxsync sync` -->\n\n# Shared\n\n<!-- ctxsync:section override -->\nKeep inline completions concise.\n<!-- /ctxsync:section -->\n"
+    "content": "<!-- ctxsync: generated from .ctxsync_context/AGENTS.md, .ctxsync_context/overrides/copilot.md — edit the source, then run `npx ctxsync sync` -->\n\n# Shared\n\n<!-- ctxsync:section override -->\nKeep inline completions concise.\n<!-- /ctxsync:section -->\n"
   },
   "AGENTS.md": {
     "adapter": "agents-md",
     "sources": [
-      ".context/AGENTS.md"
+      ".ctxsync_context/AGENTS.md"
     ],
     "degraded": null,
-    "content": "<!-- ctxsync: generated from .context/AGENTS.md — edit the source, then run `npx ctxsync sync` -->\n\n# Shared\n"
+    "content": "<!-- ctxsync: generated from .ctxsync_context/AGENTS.md — edit the source, then run `npx ctxsync sync` -->\n\n# Shared\n"
   },
   "CLAUDE.md": {
     "adapter": "claude",
     "sources": [
-      ".context/AGENTS.md",
-      ".context/overrides/claude.md"
+      ".ctxsync_context/AGENTS.md",
+      ".ctxsync_context/overrides/claude.md"
     ],
     "degraded": null,
-    "content": "<!-- ctxsync: generated from .context/AGENTS.md, .context/overrides/claude.md — edit the source, then run `npx ctxsync sync` -->\n\n@AGENTS.md\n\nUse compact bash output in Claude Code.\n"
+    "content": "<!-- ctxsync: generated from .ctxsync_context/AGENTS.md, .ctxsync_context/overrides/claude.md — edit the source, then run `npx ctxsync sync` -->\n\n@AGENTS.md\n\nUse compact bash output in Claude Code.\n"
   }
 }

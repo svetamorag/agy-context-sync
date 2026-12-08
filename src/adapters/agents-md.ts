@@ -46,7 +46,7 @@ function parseInlinedBlocks(
           body,
           fromAdapter,
           originPath,
-          markerSources: [`.context/rules/${currentId}.md`],
+          markerSources: [`.ctxsync_context/rules/${currentId}.md`],
         });
       }
       currentId = null;

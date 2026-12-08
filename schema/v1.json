@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://code-agents-context-sync.dev/schema/v1.json",
   "title": "Code Agents Context Sync Configuration (v1)",
-  "description": "Schema for .context/context.json controlling rule, skill, and memory synchronization across Antigravity, Cursor, Claude Code, GitHub Copilot, and AGENTS.md.",
+  "description": "Schema for .ctxsync_context/context.json controlling rule, skill, and memory synchronization across Antigravity, Cursor, Claude Code, GitHub Copilot, and AGENTS.md.",
   "type": "object",
   "additionalProperties": false,
   "properties": {
@@ -43,7 +43,7 @@
           "minimum": 0,
           "maximum": 10000,
           "default": 2000,
-          "description": "Maximum number of characters from .context/memory/handoff.md injected on SessionStart."
+          "description": "Maximum number of characters from .ctxsync_context/memory/handoff.md injected on SessionStart."
         },
         "stopReminder": {
           "type": "boolean",

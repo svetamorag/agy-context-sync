@@ -2,15 +2,15 @@
   ".agents/skills/deploy-staging/SKILL.md": {
     "adapter": "antigravity",
     "sources": [
-      ".context/skills/deploy-staging/SKILL.md"
+      ".ctxsync_context/skills/deploy-staging/SKILL.md"
     ],
     "degraded": null,
-    "content": "---\nname: deploy-staging\ndescription: Deploy service to staging safely\n---\n<!-- ctxsync: generated from .context/skills/deploy-staging/SKILL.md — edit the source, then run `npx ctxsync sync` -->\n\n# Deploy Staging\n\nRun `scripts/deploy.sh`.\n"
+    "content": "---\nname: deploy-staging\ndescription: Deploy service to staging safely\n---\n<!-- ctxsync: generated from .ctxsync_context/skills/deploy-staging/SKILL.md — edit the source, then run `npx ctxsync sync` -->\n\n# Deploy Staging\n\nRun `scripts/deploy.sh`.\n"
   },
   ".agents/skills/deploy-staging/scripts/deploy.sh": {
     "adapter": "antigravity",
     "sources": [
-      ".context/skills/deploy-staging/scripts/deploy.sh"
+      ".ctxsync_context/skills/deploy-staging/scripts/deploy.sh"
     ],
     "degraded": null,
     "content": "base64:IyEvdXNyL2Jpbi9lbnYgYmFzaAplY2hvIGRlcGxveWluZwo="
@@ -18,15 +18,15 @@
   ".claude/skills/deploy-staging/SKILL.md": {
     "adapter": "claude",
     "sources": [
-      ".context/skills/deploy-staging/SKILL.md"
+      ".ctxsync_context/skills/deploy-staging/SKILL.md"
     ],
     "degraded": null,
-    "content": "---\nname: deploy-staging\ndescription: Deploy service to staging safely\n---\n<!-- ctxsync: generated from .context/skills/deploy-staging/SKILL.md — edit the source, then run `npx ctxsync sync` -->\n\n# Deploy Staging\n\nRun `scripts/deploy.sh`.\n"
+    "content": "---\nname: deploy-staging\ndescription: Deploy service to staging safely\n---\n<!-- ctxsync: generated from .ctxsync_context/skills/deploy-staging/SKILL.md — edit the source, then run `npx ctxsync sync` -->\n\n# Deploy Staging\n\nRun `scripts/deploy.sh`.\n"
   },
   ".claude/skills/deploy-staging/scripts/deploy.sh": {
     "adapter": "claude",
     "sources": [
-      ".context/skills/deploy-staging/scripts/deploy.sh"
+      ".ctxsync_context/skills/deploy-staging/scripts/deploy.sh"
     ],
     "degraded": null,
     "content": "base64:IyEvdXNyL2Jpbi9lbnYgYmFzaAplY2hvIGRlcGxveWluZwo="

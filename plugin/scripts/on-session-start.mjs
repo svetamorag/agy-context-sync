@@ -63,7 +63,7 @@ try {
     // Ignore model load errors in fail-open hook
   }
 
-  // Rebuild generated files if source in .context/ is newer than .sync-lock.json
+  // Rebuild generated files if source in .ctxsync_context/ is newer than .sync-lock.json
   // (Skip auto-sync if unresolved merge conflicts exist so conflict markers are not copied to IDEs)
   if (mergeConflicts.length === 0 && isSourceNewerThanLock(root)) {
     try {
@@ -80,7 +80,7 @@ try {
   if (mergeConflicts.length > 0) {
     const files = mergeConflicts.map((c) => `${c.file}:${c.line}`).join(", ");
     parts.push(
-      `[Code Agents Context Sync] ${mergeConflicts.length} unresolved merge conflict(s) in .context/ (${files}). Run /sync-context or inspect those files to resolve before syncing.`,
+      `[Code Agents Context Sync] ${mergeConflicts.length} unresolved merge conflict(s) in .ctxsync_context/ (${files}). Run /sync-context or inspect those files to resolve before syncing.`,
     );
   }
   if (handoffMsg) {

@@ -181,7 +181,7 @@ export function runDoctor(repoRoot: string): DoctorReport {
       memoryFiles: 0,
       targets: [],
       drift: "out-of-sync",
-      driftDetails: [".context/ not initialized (run `npx ctxsync init` or `npx ctxsync import`)"],
+      driftDetails: [".ctxsync_context/ not initialized (run `npx ctxsync init` or `npx ctxsync import`)"],
       mergeConflicts: [],
       degraded: [],
       alwaysOnTokens: 0,
@@ -244,7 +244,7 @@ export function formatDoctorReport(report: DoctorReport, showMcp = false): strin
   const lines: string[] = [];
 
   if (!report.contextFound) {
-    lines.push(`${pad(".context/")} not found`);
+    lines.push(`${pad(".ctxsync_context/")} not found`);
     lines.push(`${pad("Antigravity plugin")} ${report.pluginStatus}`);
   for (const [name, status] of Object.entries(report.harnessStatus)) {
     if (name === "antigravity") continue;
@@ -256,7 +256,7 @@ export function formatDoctorReport(report: DoctorReport, showMcp = false): strin
   }
 
   lines.push(
-    `${pad(".context/")} found (${report.ruleCount} rules, ${report.skillCount} skills, memory: ${report.memoryFiles} files)`,
+    `${pad(".ctxsync_context/")} found (${report.ruleCount} rules, ${report.skillCount} skills, memory: ${report.memoryFiles} files)`,
   );
   lines.push(`${pad("Targets")} ${report.targets.join(", ")}`);
   lines.push(`${pad("Drift")} ${report.drift}`);

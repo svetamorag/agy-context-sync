@@ -55,7 +55,7 @@ function testMcpServer(label, command, args, repoDir) {
   assert.equal(tools.length, 8, `[${label}] Expected 8 MCP tools, got ${tools.length}`);
   const statusText = lines[2].result.content[0].text;
   const statusJson = JSON.parse(statusText);
-  assert.equal(statusJson.contextFound, true, `[${label}] context_status should find .context/`);
+  assert.equal(statusJson.contextFound, true, `[${label}] context_status should find .ctxsync_context/`);
 }
 
 function parseTomlMcp(tomlPath) {
@@ -89,15 +89,15 @@ function main() {
   };
 
   try {
-    // 1. Create sample repo with .context/ targeting ALL 7 harnesses
+    // 1. Create sample repo with .ctxsync_context/ targeting ALL 7 harnesses
     runCmd("git", ["init", "-q"], { cwd: repo });
-    fs.mkdirSync(path.join(repo, ".context", "rules"), { recursive: true });
-    fs.mkdirSync(path.join(repo, ".context", "skills", "deploy-staging"), { recursive: true });
-    fs.mkdirSync(path.join(repo, ".context", "memory"), { recursive: true });
-    fs.mkdirSync(path.join(repo, ".context", "overrides"), { recursive: true });
+    fs.mkdirSync(path.join(repo, ".ctxsync_context", "rules"), { recursive: true });
+    fs.mkdirSync(path.join(repo, ".ctxsync_context", "skills", "deploy-staging"), { recursive: true });
+    fs.mkdirSync(path.join(repo, ".ctxsync_context", "memory"), { recursive: true });
+    fs.mkdirSync(path.join(repo, ".ctxsync_context", "overrides"), { recursive: true });
 
     fs.writeFileSync(
-      path.join(repo, ".context", "context.json"),
+      path.join(repo, ".ctxsync_context", "context.json"),
       JSON.stringify(
         {
           targets: [
@@ -116,23 +116,23 @@ function main() {
       ),
     );
     fs.writeFileSync(
-      path.join(repo, ".context", "AGENTS.md"),
+      path.join(repo, ".ctxsync_context", "AGENTS.md"),
       "# E2E Test Repo\n\nAlways run tests before committing.\n",
     );
     fs.writeFileSync(
-      path.join(repo, ".context", "rules", "api.md"),
+      path.join(repo, ".ctxsync_context", "rules", "api.md"),
       '---\nid: api\nactivation: files\nfiles: ["src/api/**"]\n---\n\nValidate all inputs (v1).\n',
     );
     fs.writeFileSync(
-      path.join(repo, ".context", "skills", "deploy-staging", "SKILL.md"),
+      path.join(repo, ".ctxsync_context", "skills", "deploy-staging", "SKILL.md"),
       "---\nname: deploy-staging\ndescription: Deploy to staging safely\n---\n\nRun staging deploy.\n",
     );
     fs.writeFileSync(
-      path.join(repo, ".context", "memory", "handoff.md"),
+      path.join(repo, ".ctxsync_context", "memory", "handoff.md"),
       "# Handoff\n\n## Goal\nVerify all 7 harnesses E2E.\n",
     );
     fs.writeFileSync(
-      path.join(repo, ".context", "overrides", "grok.md"),
+      path.join(repo, ".ctxsync_context", "overrides", "grok.md"),
       "Use `grok inspect` to verify loaded context.\n",
     );
 
@@ -308,7 +308,7 @@ function main() {
           ),
         )["context-sync"].PostToolUse[0].hooks[0].command,
         cwd: path.join(home, ".gemini", "config", "plugins", "code-agents-context-sync"),
-        payload: { workspacePaths: [repo], toolCall: { args: { Path: path.join(repo, ".context/rules/api.md") } } },
+        payload: { workspacePaths: [repo], toolCall: { args: { Path: path.join(repo, ".ctxsync_context/rules/api.md") } } },
       },
       {
         harness: "claude",
@@ -322,37 +322,37 @@ function main() {
           path.join(home, ".claude", "plugins", "code-agents-context-sync"),
         ),
         cwd: repo,
-        payload: { hook_event_name: "PostToolUse", cwd: repo, tool_input: { file_path: path.join(repo, ".context/rules/api.md") } },
+        payload: { hook_event_name: "PostToolUse", cwd: repo, tool_input: { file_path: path.join(repo, ".ctxsync_context/rules/api.md") } },
       },
       {
         harness: "codex",
         cmd: JSON.parse(fs.readFileSync(path.join(home, ".codex", "hooks.json"), "utf8")).hooks.PostToolUse[0].hooks[0].command,
         cwd: repo,
-        payload: { hook_event_name: "PostToolUse", cwd: repo, tool_input: { file_path: path.join(repo, ".context/rules/api.md") } },
+        payload: { hook_event_name: "PostToolUse", cwd: repo, tool_input: { file_path: path.join(repo, ".ctxsync_context/rules/api.md") } },
       },
       {
         harness: "grok",
         cmd: JSON.parse(fs.readFileSync(path.join(home, ".grok", "hooks", "hooks.json"), "utf8")).hooks.PostToolUse[0].hooks[0].command,
         cwd: repo,
-        payload: { hook_event_name: "PostToolUse", cwd: repo, tool_input: { file_path: path.join(repo, ".context/rules/api.md") } },
+        payload: { hook_event_name: "PostToolUse", cwd: repo, tool_input: { file_path: path.join(repo, ".ctxsync_context/rules/api.md") } },
       },
       {
         harness: "cursor",
         cmd: JSON.parse(fs.readFileSync(path.join(home, ".cursor", "hooks.json"), "utf8")).hooks.afterFileEdit[0].command,
         cwd: repo,
-        payload: { workspace_roots: [repo], file_path: path.join(repo, ".context/rules/api.md") },
+        payload: { workspace_roots: [repo], file_path: path.join(repo, ".ctxsync_context/rules/api.md") },
       },
       {
         harness: "copilot",
         cmd: JSON.parse(fs.readFileSync(path.join(repo, ".github", "hooks", "ctxsync.json"), "utf8")).hooks.postToolUse[0].bash,
         cwd: repo,
-        payload: { cwd: repo, file_path: path.join(repo, ".context/rules/api.md") },
+        payload: { cwd: repo, file_path: path.join(repo, ".ctxsync_context/rules/api.md") },
       },
       {
         harness: "windsurf",
         cmd: JSON.parse(fs.readFileSync(path.join(home, ".codeium", "windsurf", "hooks.json"), "utf8")).hooks.post_write_code[0].command,
         cwd: repo,
-        payload: { agent_action_name: "post_write_code", tool_info: { file_path: path.join(repo, ".context/rules/api.md") } },
+        payload: { agent_action_name: "post_write_code", tool_info: { file_path: path.join(repo, ".ctxsync_context/rules/api.md") } },
       },
     ];
 
@@ -360,7 +360,7 @@ function main() {
     for (const t of postHookTests) {
       const marker = `(v${version++})`;
       fs.writeFileSync(
-        path.join(repo, ".context", "rules", "api.md"),
+        path.join(repo, ".ctxsync_context", "rules", "api.md"),
         `---\nid: api\nactivation: files\nfiles: ["src/api/**"]\n---\n\nValidate all inputs ${marker}.\n`,
       );
       const postRes = runShell(t.cmd, { cwd: t.cwd, input: JSON.stringify(t.payload) });
@@ -373,7 +373,7 @@ function main() {
         fs.readFileSync(path.join(repo, ".grok/context/api.md"), "utf8").includes(marker),
         `[${t.harness}] post-edit hook should propagate ${marker} to .grok/context/api.md`,
       );
-      record(t.harness, `post-edit hook auto-syncs .context/ edits (${marker})`, true);
+      record(t.harness, `post-edit hook auto-syncs .ctxsync_context/ edits (${marker})`, true);
     }
 
     console.log(`\nAll ${results.length} config-driven E2E checks passed across all 7 harnesses!`);

@@ -22,8 +22,8 @@ export interface AdoptResult {
 /**
  * `ctxsync adopt <file>` (F10):
  * Parse a manually-edited generated file via its owning adapter, propagate edits back
- * into its `.context/` source file(s), preserve unrecognized tool-specific fields in
- * `.context/overrides/<tool>.md` with a warning, and immediately run `sync`.
+ * into its `.ctxsync_context/` source file(s), preserve unrecognized tool-specific fields in
+ * `.ctxsync_context/overrides/<tool>.md` with a warning, and immediately run `sync`.
  */
 export function adoptGeneratedFile(
   repoRoot: string,
@@ -96,7 +96,7 @@ export function adoptGeneratedFile(
       continue;
     }
 
-    // Rule file in .context/rules/<id>.md: preserve existing metadata (e.g. description, targets) when adapter doesn't carry it
+    // Rule file in .ctxsync_context/rules/<id>.md: preserve existing metadata (e.g. description, targets) when adapter doesn't carry it
     const sourceAbs = assertInsideRoot(resolvedRoot, sourcePath);
     let existingRule: ReturnType<typeof parseRuleFile> | undefined;
     if (fs.existsSync(sourceAbs)) {

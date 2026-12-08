@@ -63,7 +63,7 @@ export interface Rule {
   files?: string[];
   targets?: TargetId[];
   body: string;
-  /** Repository-relative POSIX path, e.g. ".context/rules/database.md" */
+  /** Repository-relative POSIX path, e.g. ".ctxsync_context/rules/database.md" */
   sourcePath: string;
   /** Optional 1-indexed line offsets for diagnostics */
   lineMap?: Record<string, number>;
@@ -72,7 +72,7 @@ export interface Rule {
 export interface SkillFile {
   /** Path relative to the skill directory, POSIX normalized (e.g. "SKILL.md", "scripts/deploy.sh") */
   relPath: string;
-  /** Repository-relative source path, e.g. ".context/skills/deploy-staging/SKILL.md" */
+  /** Repository-relative source path, e.g. ".ctxsync_context/skills/deploy-staging/SKILL.md" */
   sourcePath: string;
   /** Raw bytes (preserving UTF-8 text or binary assets cleanly) */
   content: Buffer;

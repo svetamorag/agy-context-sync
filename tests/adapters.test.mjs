@@ -46,18 +46,18 @@ describe("Adapters — 15 fixtures, golden snapshots, and performance", () => {
     const dir = createTempRepo();
     try {
       writeFiles(dir, {
-        ".context/context.json": JSON.stringify({
+        ".ctxsync_context/context.json": JSON.stringify({
           targets: ["antigravity", "cursor", "claude", "copilot", "agents-md"],
           inlineAlwaysRules: true,
         }),
-        ".context/AGENTS.md": "# Repo Rules\n\nFollow clean architecture.\n",
-        ".context/rules/always-core.md":
+        ".ctxsync_context/AGENTS.md": "# Repo Rules\n\nFollow clean architecture.\n",
+        ".ctxsync_context/rules/always-core.md":
           "---\nid: always-core\nactivation: always\ndescription: Core coding rule\n---\n\nAlways write strict TypeScript.\n",
-        ".context/rules/database.md":
+        ".ctxsync_context/rules/database.md":
           '---\nid: database\nactivation: files\ndescription: Prisma and SQL rules\nfiles:\n  - "prisma/**/*.prisma"\n  - "migrations/**/*.sql"\n---\n\n- Store money as integer cents (`Int`), never `Float`.\n',
-        ".context/rules/testing.md":
+        ".ctxsync_context/rules/testing.md":
           "---\nid: testing\nactivation: auto\ndescription: When writing or modifying unit tests\n---\n\nAlways use vitest for unit tests.\n",
-        ".context/rules/release.md":
+        ".ctxsync_context/rules/release.md":
           "---\nid: release\nactivation: manual\ndescription: Release checklist steps\n---\n\nRun changelog update and tag `vX.Y.Z`.\n",
       });
 
@@ -98,12 +98,12 @@ describe("Adapters — 15 fixtures, golden snapshots, and performance", () => {
     const dir = createTempRepo();
     try {
       writeFiles(dir, {
-        ".context/context.json": JSON.stringify({
+        ".ctxsync_context/context.json": JSON.stringify({
           targets: ["antigravity", "cursor", "claude", "copilot", "agents-md"],
           inlineAlwaysRules: false,
         }),
-        ".context/AGENTS.md": "# Base\n",
-        ".context/rules/always-core.md":
+        ".ctxsync_context/AGENTS.md": "# Base\n",
+        ".ctxsync_context/rules/always-core.md":
           "---\nid: always-core\nactivation: always\n---\n\nAlways lint before commit.\n",
       });
       const rendered = renderAllAdapters(loadContextModel(dir));
@@ -120,11 +120,11 @@ describe("Adapters — 15 fixtures, golden snapshots, and performance", () => {
     }
   });
 
-  it("Fixture 3: empty .context/ project renders 0 files cleanly", () => {
+  it("Fixture 3: empty .ctxsync_context/ project renders 0 files cleanly", () => {
     const dir = createTempRepo();
     try {
       writeFiles(dir, {
-        ".context/context.json": JSON.stringify({
+        ".ctxsync_context/context.json": JSON.stringify({
           targets: ["antigravity", "cursor", "claude", "copilot", "agents-md"],
         }),
       });
@@ -141,14 +141,14 @@ describe("Adapters — 15 fixtures, golden snapshots, and performance", () => {
     const dir100 = createTempRepo();
     try {
       const files50 = {
-        ".context/context.json": JSON.stringify({
+        ".ctxsync_context/context.json": JSON.stringify({
           targets: ["antigravity", "cursor", "claude", "copilot", "agents-md"],
         }),
-        ".context/AGENTS.md": "# Perf benchmark\n",
+        ".ctxsync_context/AGENTS.md": "# Perf benchmark\n",
       };
       for (let i = 0; i < 50; i++) {
         const id = `rule-${String(i).padStart(3, "0")}`;
-        files50[`.context/rules/${id}.md`] =
+        files50[`.ctxsync_context/rules/${id}.md`] =
           `---\nid: ${id}\nactivation: files\ndescription: Rule ${i}\nfiles:\n  - "src/mod${i}/**/*.ts"\n---\n\nFollow standard convention #${i}.\n`;
       }
       writeFiles(dir50, files50);
@@ -165,13 +165,13 @@ describe("Adapters — 15 fixtures, golden snapshots, and performance", () => {
 
       // 100 rules stress test
       const files100 = {
-        ".context/context.json": JSON.stringify({
+        ".ctxsync_context/context.json": JSON.stringify({
           targets: ["antigravity", "cursor", "claude", "copilot", "agents-md"],
         }),
       };
       for (let i = 0; i < 100; i++) {
         const id = `r-${String(i).padStart(3, "0")}`;
-        files100[`.context/rules/${id}.md`] =
+        files100[`.ctxsync_context/rules/${id}.md`] =
           `---\nid: ${id}\nactivation: auto\ndescription: Auto rule ${i}\n---\n\nBody ${i}\n`;
       }
       writeFiles(dir100, files100);
@@ -188,11 +188,11 @@ describe("Adapters — 15 fixtures, golden snapshots, and performance", () => {
     const dir = createTempRepo();
     try {
       writeFiles(dir, {
-        ".context/context.json": JSON.stringify({
+        ".ctxsync_context/context.json": JSON.stringify({
           targets: ["antigravity", "cursor", "claude", "copilot", "agents-md"],
         }),
-        ".context/AGENTS.md": "# Правила проекта 🚀\n\nПиши чистый код без магии.\n",
-        ".context/rules/billing-ru.md":
+        ".ctxsync_context/AGENTS.md": "# Правила проекта 🚀\n\nПиши чистый код без магии.\n",
+        ".ctxsync_context/rules/billing-ru.md":
           '---\nid: billing-ru\nactivation: files\ndescription: Правила расчёта денег 💰\nfiles:\n  - "src/billing/**/*.ts"\n---\n\n- Деньги — целые копейки (`Int`), никогда `Float` 🚫.\n',
       });
       const rendered = renderAllAdapters(loadContextModel(dir));
@@ -212,10 +212,10 @@ describe("Adapters — 15 fixtures, golden snapshots, and performance", () => {
     const dir = createTempRepo();
     try {
       writeFiles(dir, {
-        ".context/context.json": JSON.stringify({
+        ".ctxsync_context/context.json": JSON.stringify({
           targets: ["antigravity", "cursor", "claude", "copilot", "agents-md"],
         }),
-        ".context/rules/win-paths.md":
+        ".ctxsync_context/rules/win-paths.md":
           '---\nid: win-paths\nactivation: files\nfiles:\n  - "src\\\\billing\\\\**\\\\*.ts"\n  - ".\\\\migrations\\\\**\\\\*.sql"\n---\n\nWindows globs test.\n',
       });
       const rendered = renderAllAdapters(loadContextModel(dir));
@@ -232,14 +232,14 @@ describe("Adapters — 15 fixtures, golden snapshots, and performance", () => {
     const dir = createTempRepo();
     try {
       writeFiles(dir, {
-        ".context/context.json": JSON.stringify({
+        ".ctxsync_context/context.json": JSON.stringify({
           targets: ["antigravity", "cursor", "claude", "copilot", "agents-md"],
         }),
-        ".context/AGENTS.md": "# Shared\n",
-        ".context/overrides/antigravity.md": "Use Antigravity subagents for parallel checks.\n",
-        ".context/overrides/cursor.md": "Prefer Composer diff previews.\n",
-        ".context/overrides/claude.md": "Use compact bash output in Claude Code.\n",
-        ".context/overrides/copilot.md": "Keep inline completions concise.\n",
+        ".ctxsync_context/AGENTS.md": "# Shared\n",
+        ".ctxsync_context/overrides/antigravity.md": "Use Antigravity subagents for parallel checks.\n",
+        ".ctxsync_context/overrides/cursor.md": "Prefer Composer diff previews.\n",
+        ".ctxsync_context/overrides/claude.md": "Use compact bash output in Claude Code.\n",
+        ".ctxsync_context/overrides/copilot.md": "Keep inline completions concise.\n",
       });
       const rendered = renderAllAdapters(loadContextModel(dir));
       assertGolden("07-overrides", rendered);
@@ -262,10 +262,10 @@ describe("Adapters — 15 fixtures, golden snapshots, and performance", () => {
     const dir = createTempRepo();
     try {
       writeFiles(dir, {
-        ".context/context.json": JSON.stringify({
+        ".ctxsync_context/context.json": JSON.stringify({
           targets: ["antigravity", "cursor", "claude", "copilot", "agents-md"],
         }),
-        ".context/rules/ag-only.md":
+        ".ctxsync_context/rules/ag-only.md":
           "---\nid: ag-only\nactivation: always\ntargets: [antigravity]\n---\n\nAntigravity-only always rule.\n",
       });
       const rendered = renderAllAdapters(loadContextModel(dir));
@@ -283,16 +283,16 @@ describe("Adapters — 15 fixtures, golden snapshots, and performance", () => {
     const dir = createTempRepo();
     try {
       writeFiles(dir, {
-        ".context/context.json": JSON.stringify({
+        ".ctxsync_context/context.json": JSON.stringify({
           targets: ["antigravity", "claude"],
         }),
-        ".context/skills/deploy-staging/SKILL.md":
+        ".ctxsync_context/skills/deploy-staging/SKILL.md":
           "---\nname: deploy-staging\ndescription: Deploy service to staging safely\n---\n\n# Deploy Staging\n\nRun `scripts/deploy.sh`.\n",
-        ".context/skills/deploy-staging/scripts/deploy.sh":
+        ".ctxsync_context/skills/deploy-staging/scripts/deploy.sh":
           "#!/usr/bin/env bash\necho deploying\n",
       });
       fs.chmodSync(
-        path.join(dir, ".context/skills/deploy-staging/scripts/deploy.sh"),
+        path.join(dir, ".ctxsync_context/skills/deploy-staging/scripts/deploy.sh"),
         0o755,
       );
       const rendered = renderAllAdapters(loadContextModel(dir));
@@ -316,13 +316,13 @@ describe("Adapters — 15 fixtures, golden snapshots, and performance", () => {
     const dir = createTempRepo();
     try {
       writeFiles(dir, {
-        ".context/context.json": JSON.stringify({
+        ".ctxsync_context/context.json": JSON.stringify({
           targets: ["antigravity", "cursor", "claude", "copilot", "agents-md"],
         }),
-        ".context/AGENTS.md": "# App\n",
-        ".context/memory/decisions.md":
+        ".ctxsync_context/AGENTS.md": "# App\n",
+        ".ctxsync_context/memory/decisions.md":
           "# Project Decisions\n\n## D-001 · 2026-11-29 · Money in cents\n- Decision: Use integer cents.\n- Why: Prevent rounding bugs.\n",
-        ".context/memory/handoff.md":
+        ".ctxsync_context/memory/handoff.md":
           "# Handoff · updated 2026-11-29 18:40 · Antigravity IDE\n## Goal\nMigrate checkout.\n## Done\n- API rewritten.\n## Next\n1. Webhooks.\n",
       });
       const rendered = renderAllAdapters(loadContextModel(dir));
@@ -333,7 +333,7 @@ describe("Adapters — 15 fixtures, golden snapshots, and performance", () => {
       assert.ok(
         rendered
           .find((f) => f.path === "CLAUDE.md")
-          .content.includes("@.context/memory/handoff.md"),
+          .content.includes("@.ctxsync_context/memory/handoff.md"),
       );
       assert.ok(
         rendered
@@ -349,10 +349,10 @@ describe("Adapters — 15 fixtures, golden snapshots, and performance", () => {
     const dir = createTempRepo();
     try {
       writeFiles(dir, {
-        ".context/context.json": JSON.stringify({
+        ".ctxsync_context/context.json": JSON.stringify({
           targets: ["antigravity", "cursor", "claude", "copilot", "agents-md"],
         }),
-        ".context/rules/pkg-api.md":
+        ".ctxsync_context/rules/pkg-api.md":
           '---\nid: pkg-api\nactivation: files\ndescription: API package rules\nfiles:\n  - "packages/api/src/**/*.ts"\n  - "packages/shared/src/**/*.ts"\n---\n\nValidate all DTOs with zod.\n',
       });
       const rendered = renderAllAdapters(loadContextModel(dir));
@@ -371,10 +371,10 @@ describe("Adapters — 15 fixtures, golden snapshots, and performance", () => {
     const dir = createTempRepo();
     try {
       writeFiles(dir, {
-        ".context/context.json": JSON.stringify({
+        ".ctxsync_context/context.json": JSON.stringify({
           targets: ["antigravity", "cursor", "claude", "copilot"],
         }),
-        ".context/rules/frontend.md":
+        ".ctxsync_context/rules/frontend.md":
           '---\nid: frontend\nactivation: files\nfiles:\n  - "src/**/*.{tsx,css}"\n  - "!src/legacy/**"\n---\n\nUse semantic HTML.\n',
       });
       const rendered = renderAllAdapters(loadContextModel(dir));
@@ -388,10 +388,10 @@ describe("Adapters — 15 fixtures, golden snapshots, and performance", () => {
     const dir = createTempRepo();
     try {
       writeFiles(dir, {
-        ".context/context.json": JSON.stringify({
+        ".ctxsync_context/context.json": JSON.stringify({
           targets: ["antigravity", "cursor", "claude", "copilot"],
         }),
-        ".context/rules/special-yaml.md":
+        ".ctxsync_context/rules/special-yaml.md":
           '---\nid: special-yaml\nactivation: auto\ndescription: "API: handle #hash, \'single\' & \\"double\\" quotes"\n---\n\nBe careful with escaping.\n',
       });
       const rendered = renderAllAdapters(loadContextModel(dir));
@@ -405,11 +405,11 @@ describe("Adapters — 15 fixtures, golden snapshots, and performance", () => {
     const dir = createTempRepo();
     try {
       writeFiles(dir, {
-        ".context/context.json": JSON.stringify({
+        ".ctxsync_context/context.json": JSON.stringify({
           targets: ["agents-md", "windsurf", "codex"],
         }),
-        ".context/AGENTS.md": "# Common\n",
-        ".context/rules/db.md":
+        ".ctxsync_context/AGENTS.md": "# Common\n",
+        ".ctxsync_context/rules/db.md":
           '---\nid: db\nactivation: files\ndescription: DB conventions\nfiles:\n  - "db/**/*.sql"\n---\n\nAlways add indexes.\n',
       });
       const rendered = renderAllAdapters(loadContextModel(dir));
@@ -444,8 +444,8 @@ describe("Adapters — 15 fixtures, golden snapshots, and performance", () => {
         },
       });
       writeFiles(dir, {
-        ".context/context.json": JSON.stringify({ targets: ["custom-ide"] }),
-        ".context/rules/hello.md": "---\nid: hello\nactivation: always\n---\n\nHello custom IDE.\n",
+        ".ctxsync_context/context.json": JSON.stringify({ targets: ["custom-ide"] }),
+        ".ctxsync_context/rules/hello.md": "---\nid: hello\nactivation: always\n---\n\nHello custom IDE.\n",
       });
       const rendered = renderAllAdapters(loadContextModel(dir));
       assert.equal(rendered.length, 1);

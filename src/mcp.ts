@@ -47,7 +47,7 @@ export const MCP_TOOLS: McpToolDefinition[] = [
   {
     name: "context_status",
     description:
-      "Inspect .context/ status: whether initialized, targets, drift, unresolved merge conflicts, degraded rules, always-on token usage, and lint results.",
+      "Inspect .ctxsync_context/ status: whether initialized, targets, drift, unresolved merge conflicts, degraded rules, always-on token usage, and lint results.",
     inputSchema: {
       type: "object",
       properties: {
@@ -62,7 +62,7 @@ export const MCP_TOOLS: McpToolDefinition[] = [
   {
     name: "context_sync",
     description:
-      "Compute a sync plan for .context/ across all targets. With apply=false (default) returns the dry-run plan and any unresolved merge conflicts; with apply=true writes generated files (blocked if unresolved merge conflicts exist unless force=true).",
+      "Compute a sync plan for .ctxsync_context/ across all targets. With apply=false (default) returns the dry-run plan and any unresolved merge conflicts; with apply=true writes generated files (blocked if unresolved merge conflicts exist unless force=true).",
     inputSchema: {
       type: "object",
       properties: {
@@ -89,7 +89,7 @@ export const MCP_TOOLS: McpToolDefinition[] = [
   {
     name: "rules_add",
     description:
-      "Add or update a project rule in .context/rules/<id>.md and sync generated files across all targets. Secrets are rejected. Rule deletion is not permitted via MCP.",
+      "Add or update a project rule in .ctxsync_context/rules/<id>.md and sync generated files across all targets. Secrets are rejected. Rule deletion is not permitted via MCP.",
     inputSchema: {
       type: "object",
       required: ["id", "activation", "body"],
@@ -147,7 +147,7 @@ export const MCP_TOOLS: McpToolDefinition[] = [
   {
     name: "memory_add_decision",
     description:
-      "Prepend a numbered architectural decision (D-NNN, <= 6 lines) to .context/memory/decisions.md and sync targets. Rejects secrets.",
+      "Prepend a numbered architectural decision (D-NNN, <= 6 lines) to .ctxsync_context/memory/decisions.md and sync targets. Rejects secrets.",
     inputSchema: {
       type: "object",
       required: ["title", "decision", "why"],
@@ -166,7 +166,7 @@ export const MCP_TOOLS: McpToolDefinition[] = [
   {
     name: "memory_handoff",
     description:
-      "Overwrite .context/memory/handoff.md (<= 40 lines) with structured work-in-progress state and sync targets so Antigravity, Claude Code, Cursor, and Copilot share it. Rejects secrets.",
+      "Overwrite .ctxsync_context/memory/handoff.md (<= 40 lines) with structured work-in-progress state and sync targets so Antigravity, Claude Code, Cursor, and Copilot share it. Rejects secrets.",
     inputSchema: {
       type: "object",
       required: ["goal", "done", "next"],
@@ -201,7 +201,7 @@ export const MCP_TOOLS: McpToolDefinition[] = [
   {
     name: "memory_search",
     description:
-      "Search across .context/memory/decisions.md, handoff.md, and .context/rules/*.md returning matching snippets with IDs.",
+      "Search across .ctxsync_context/memory/decisions.md, handoff.md, and .ctxsync_context/rules/*.md returning matching snippets with IDs.",
     inputSchema: {
       type: "object",
       required: ["q"],
@@ -228,7 +228,7 @@ export const MCP_TOOLS: McpToolDefinition[] = [
           type: "boolean",
           default: true,
           description:
-            "Include generated/IDE files (AGENTS.md, CLAUDE.md, .agents/, .cursor/, .claude/, .github/, .windsurf/, .codex/, MCP configs). Set false to export only .context/.",
+            "Include generated/IDE files (AGENTS.md, CLAUDE.md, .agents/, .cursor/, .claude/, .github/, .windsurf/, .codex/, MCP configs). Set false to export only .ctxsync_context/.",
         },
         workspacePath: { type: "string" },
       },
@@ -331,7 +331,7 @@ export function executeMcpTool(
               {
                 type: "text",
                 text:
-                  `Refused to sync: ${mergeConflicts.length} unresolved merge conflict(s) in .context/.` +
+                  `Refused to sync: ${mergeConflicts.length} unresolved merge conflict(s) in .ctxsync_context/.` +
                   formatMergeConflictsReport(mergeConflicts),
               },
             ],
@@ -463,7 +463,7 @@ export function executeMcpTool(
         try {
           synced = syncRepo(repoRoot).written;
         } catch {
-          // If .context/context.json wasn't initialized yet, keep decision saved cleanly
+          // If .ctxsync_context/context.json wasn't initialized yet, keep decision saved cleanly
         }
         return {
           content: [
@@ -654,8 +654,8 @@ export function handleMcpMessage(msg: JsonRpcRequest): JsonRpcResponse | null {
 
 /**
  * Start the stdio JSON-RPC 2.0 MCP server (newline-delimited framing per MCP spec).
- * Automatically watches `.context/` in the background (fail-open) so saving any file
- * in `.context/` from any IDE or harness re-syncs all targets without extra setup.
+ * Automatically watches `.ctxsync_context/` in the background (fail-open) so saving any file
+ * in `.ctxsync_context/` from any IDE or harness re-syncs all targets without extra setup.
  */
 export function startMcpStdioServer(): void {
   let buffer = "";
@@ -688,7 +688,7 @@ export function startMcpStdioServer(): void {
     watchers.clear();
   };
 
-  // Watch the active workspace's .context/ automatically on startup
+  // Watch the active workspace's .ctxsync_context/ automatically on startup
   ensureWatching();
 
   const writeResponse = (resp: JsonRpcResponse) => {

@@ -59,7 +59,7 @@ const KNOWN_TARGETS = new Set<string>(ALL_BUILTIN_TARGETS);
 
 export function parseContextConfig(
   rawText: string,
-  relPath = ".context/context.json",
+  relPath = ".ctxsync_context/context.json",
 ): ContextConfig {
   let parsed: unknown;
   try {
@@ -342,7 +342,7 @@ export function parseRuleFile(rawContent: string, sourcePath: string): Rule {
 }
 
 /**
- * Serialize a Rule into canonical `.context/rules/<id>.md` format.
+ * Serialize a Rule into canonical `.ctxsync_context/rules/<id>.md` format.
  */
 export function serializeRule(rule: {
   id: string;
@@ -433,7 +433,7 @@ function walkSkillDir(
 }
 
 /**
- * Load and validate the entire `.context/` model from a repository root.
+ * Load and validate the entire `.ctxsync_context/` model from a repository root.
  */
 export function loadContextModel(repoRoot: string): ContextModel {
   const resolvedRoot = path.resolve(repoRoot);
@@ -449,7 +449,7 @@ export function loadContextModel(repoRoot: string): ContextModel {
   // 1. context.json
   const configPath = path.join(contextDir, "context.json");
   const config: ContextConfig = fs.existsSync(configPath)
-    ? parseContextConfig(fs.readFileSync(configPath, "utf8"), ".context/context.json")
+    ? parseContextConfig(fs.readFileSync(configPath, "utf8"), ".ctxsync_context/context.json")
     : { ...DEFAULT_CONFIG, targets: [...DEFAULT_CONFIG.targets], memory: { ...DEFAULT_CONFIG.memory }, lint: { ...DEFAULT_CONFIG.lint } };
 
   // 2. AGENTS.md
@@ -457,7 +457,7 @@ export function loadContextModel(repoRoot: string): ContextModel {
   const agentsPath = path.join(contextDir, "AGENTS.md");
   if (fs.existsSync(agentsPath) && fs.statSync(agentsPath).isFile()) {
     agentsMd = {
-      sourcePath: ".context/AGENTS.md",
+      sourcePath: ".ctxsync_context/AGENTS.md",
       content: normalizeLf(fs.readFileSync(agentsPath, "utf8")),
     };
   }
@@ -475,7 +475,7 @@ export function loadContextModel(repoRoot: string): ContextModel {
     for (const entry of entries) {
       const fullPath = path.join(rulesDir, entry.name);
       assertInsideRoot(resolvedRoot, fullPath);
-      const relPath = `.context/rules/${entry.name}`;
+      const relPath = `.ctxsync_context/rules/${entry.name}`;
       const raw = fs.readFileSync(fullPath, "utf8");
       const rule = parseRuleFile(raw, relPath);
 
@@ -506,7 +506,7 @@ export function loadContextModel(repoRoot: string): ContextModel {
       const skillName = dir.name;
       if (!isValidRuleId(skillName)) {
         throw new ModelValidationError(
-          `.context/skills/${skillName}`,
+          `.ctxsync_context/skills/${skillName}`,
           `Invalid skill folder name "${skillName}" (must be kebab-case)`,
         );
       }
@@ -516,17 +516,17 @@ export function loadContextModel(repoRoot: string): ContextModel {
       const skillMdPath = path.join(skillAbsDir, "SKILL.md");
       if (!fs.existsSync(skillMdPath)) {
         throw new ModelValidationError(
-          `.context/skills/${skillName}/SKILL.md`,
+          `.ctxsync_context/skills/${skillName}/SKILL.md`,
           `Skill folder "${skillName}" is missing SKILL.md`,
         );
       }
 
       const skillMdRaw = fs.readFileSync(skillMdPath, "utf8");
-      const fm = parseFrontmatter(skillMdRaw, `.context/skills/${skillName}/SKILL.md`);
+      const fm = parseFrontmatter(skillMdRaw, `.ctxsync_context/skills/${skillName}/SKILL.md`);
       const desc = typeof fm.data.description === "string" ? fm.data.description.trim() : "";
       if (!desc) {
         throw new ModelValidationError(
-          `.context/skills/${skillName}/SKILL.md`,
+          `.ctxsync_context/skills/${skillName}/SKILL.md`,
           `Skill SKILL.md requires a non-empty "description" in frontmatter`,
           fm.lineMap.description ?? 1,
         );
@@ -539,7 +539,7 @@ export function loadContextModel(repoRoot: string): ContextModel {
       skills.push({
         name: skillName,
         description: desc,
-        sourceDir: `.context/skills/${skillName}`,
+        sourceDir: `.ctxsync_context/skills/${skillName}`,
         files,
       });
     }
@@ -559,7 +559,7 @@ export function loadContextModel(repoRoot: string): ContextModel {
       const fullPath = path.join(overridesDir, entry.name);
       assertInsideRoot(resolvedRoot, fullPath);
       overrides[toolId] = {
-        sourcePath: `.context/overrides/${entry.name}`,
+        sourcePath: `.ctxsync_context/overrides/${entry.name}`,
         content: normalizeLf(fs.readFileSync(fullPath, "utf8")),
       };
     }
@@ -574,7 +574,7 @@ export function loadContextModel(repoRoot: string): ContextModel {
       const content = normalizeLf(fs.readFileSync(decisionsPath, "utf8"));
       if (content.trim().length > 0) {
         memory.decisions = {
-          sourcePath: ".context/memory/decisions.md",
+          sourcePath: ".ctxsync_context/memory/decisions.md",
           content,
         };
       }
@@ -585,7 +585,7 @@ export function loadContextModel(repoRoot: string): ContextModel {
       const content = normalizeLf(fs.readFileSync(handoffPath, "utf8"));
       if (content.trim().length > 0) {
         memory.handoff = {
-          sourcePath: ".context/memory/handoff.md",
+          sourcePath: ".ctxsync_context/memory/handoff.md",
           content,
           mtimeMs: stat.mtimeMs,
         };
@@ -607,7 +607,7 @@ export function loadContextModel(repoRoot: string): ContextModel {
 
 /**
  * Fast mtime check: returns true if `.sync-lock.json` is missing OR any file inside
- * `.context/` (excluding `.sync-lock.json`) is newer than `.sync-lock.json`.
+ * `.ctxsync_context/` (excluding `.sync-lock.json`) is newer than `.sync-lock.json`.
  */
 export function isSourceNewerThanLock(repoRoot: string): boolean {
   const contextDir = path.join(path.resolve(repoRoot), CONTEXT_DIR_NAME);

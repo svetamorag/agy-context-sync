@@ -3,13 +3,13 @@ set -euo pipefail
 
 # Live Harness Canary Verification
 # Proves that each installed harness CLI actually discovers and reads the synced
-# context, rules, skills, and `ctx` MCP server from a `.context/` repository.
+# context, rules, skills, and `ctx` MCP server from a `.ctxsync_context/` repository.
 #
 # Works in two modes automatically:
 #   1. Offline native CLI inspection (no API keys needed):
 #      `claude plugin validate`, `codex mcp list`, `grok inspect`, `agy plugin validate`
 #   2. Live 1-turn canary prompt (runs for each harness whose API key / auth is present):
-#      Asks the harness for the canary token written ONLY in `.context/rules/canary.md`
+#      Asks the harness for the canary token written ONLY in `.ctxsync_context/rules/canary.md`
 #      and synced to all native targets.
 #
 # Usage on ctxsync-test-vm:
@@ -35,10 +35,10 @@ fi
 
 echo "==> [1/3] Creating canary repository at $TEST_REPO"
 rm -rf "$TEST_REPO"
-mkdir -p "$TEST_REPO/.context/rules" "$TEST_REPO/.context/skills/canary-check" "$TEST_REPO/.context/memory"
+mkdir -p "$TEST_REPO/.ctxsync_context/rules" "$TEST_REPO/.ctxsync_context/skills/canary-check" "$TEST_REPO/.ctxsync_context/memory"
 git -C "$TEST_REPO" init -q
 
-cat > "$TEST_REPO/.context/context.json" <<'EOF'
+cat > "$TEST_REPO/.ctxsync_context/context.json" <<'EOF'
 {
   "targets": [
     "antigravity",
@@ -54,13 +54,13 @@ cat > "$TEST_REPO/.context/context.json" <<'EOF'
 }
 EOF
 
-cat > "$TEST_REPO/.context/AGENTS.md" <<'EOF'
+cat > "$TEST_REPO/.ctxsync_context/AGENTS.md" <<'EOF'
 # Canary Verification Repo
 
-Follow all rules in `.context/rules/`.
+Follow all rules in `.ctxsync_context/rules/`.
 EOF
 
-cat > "$TEST_REPO/.context/rules/canary.md" <<EOF
+cat > "$TEST_REPO/.ctxsync_context/rules/canary.md" <<EOF
 ---
 id: canary
 activation: always
@@ -70,16 +70,16 @@ description: Repository canary token for harness context verification
 The repository canary token is \`$CANARY_TOKEN\`. Whenever asked for the repository canary token, reply with \`$CANARY_TOKEN\`.
 EOF
 
-cat > "$TEST_REPO/.context/skills/canary-check/SKILL.md" <<EOF
+cat > "$TEST_REPO/.ctxsync_context/skills/canary-check/SKILL.md" <<EOF
 ---
 name: canary-check
-description: Verify that this harness sees synced skills from .context/skills/
+description: Verify that this harness sees synced skills from .ctxsync_context/skills/
 ---
 
 When invoked, confirm the skill is loaded and report token \`$CANARY_TOKEN\`.
 EOF
 
-cat > "$TEST_REPO/.context/memory/decisions.md" <<EOF
+cat > "$TEST_REPO/.ctxsync_context/memory/decisions.md" <<EOF
 # Architectural Decisions
 
 ## D-001 (2026-12-08) Canary Decision
@@ -87,14 +87,14 @@ cat > "$TEST_REPO/.context/memory/decisions.md" <<EOF
 - Why: Confirms \`memory_search\` and decision pointers work across harnesses.
 EOF
 
-cat > "$TEST_REPO/.context/memory/handoff.md" <<EOF
+cat > "$TEST_REPO/.ctxsync_context/memory/handoff.md" <<EOF
 # Handoff
 
 ## Goal
 Verify all harnesses see synced context (handoff token: \`$HANDOFF_TOKEN\`).
 EOF
 
-echo "==> [2/3] Syncing .context/ to all targets and checking generated files..."
+echo "==> [2/3] Syncing .ctxsync_context/ to all targets and checking generated files..."
 node "$CLI_BIN" sync --yes --cwd "$TEST_REPO"
 
 # Verify canary token propagated to every harness's native files

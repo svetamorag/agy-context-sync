@@ -14,8 +14,8 @@ export interface WatchOptions {
 }
 
 /**
- * Watch `.context/` for edits and automatically re-run `syncRepo`
- * whenever any source file in `.context/` is saved (works for human editor saves
+ * Watch `.ctxsync_context/` for edits and automatically re-run `syncRepo`
+ * whenever any source file in `.ctxsync_context/` is saved (works for human editor saves
  * across every IDE/harness as well as agent edits).
  */
 export function watchContext(
@@ -25,7 +25,7 @@ export function watchContext(
   const resolvedRoot = path.resolve(repoRoot);
   const contextDir = path.join(resolvedRoot, CONTEXT_DIR_NAME);
   if (!fs.existsSync(contextDir)) {
-    throw new Error(`.context/ directory not found in ${resolvedRoot}`);
+    throw new Error(`.ctxsync_context/ directory not found in ${resolvedRoot}`);
   }
 
   const debounceMs = options.debounceMs ?? 150;

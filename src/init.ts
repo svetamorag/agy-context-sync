@@ -11,7 +11,7 @@ export interface InitResult {
 }
 
 /**
- * Initialize `.context/` in `targetRoot` with `context.json`, `AGENTS.md`,
+ * Initialize `.ctxsync_context/` in `targetRoot` with `context.json`, `AGENTS.md`,
  * an example rule, and empty memory templates without overwriting existing files.
  */
 export function initContext(targetRoot: string): InitResult {
@@ -52,7 +52,7 @@ export function initContext(targetRoot: string): InitResult {
         "# Project Guidelines",
         "",
         "- Keep changes focused, well-tested, and consistent with existing architecture.",
-        "- Edit rules inside `.context/` and run `npx ctxsync sync` (never edit generated IDE files directly).",
+        "- Edit rules inside `.ctxsync_context/` and run `npx ctxsync sync` (never edit generated IDE files directly).",
       ].join("\n"),
     ),
   );

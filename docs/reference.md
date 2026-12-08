@@ -1,13 +1,13 @@
 # Code Agents Context Sync (`ctxsync`) — Complete Reference
 
-Complete reference for the `ctxsync` CLI, harness plugins, slash commands, MCP server (`ctx`), hooks, `.context/` structure, and programmatic JavaScript/TypeScript API.
+Complete reference for the `ctxsync` CLI, harness plugins, slash commands, MCP server (`ctx`), hooks, `.ctxsync_context/` structure, and programmatic JavaScript/TypeScript API.
 
 ---
 
-## `.context/` Directory Structure
+## `.ctxsync_context/` Directory Structure
 
 ```text
-.context/
+.ctxsync_context/
 ├── context.json          # targets, inlineAlwaysRules, memory & lint options
 ├── AGENTS.md             # repository-wide always-on guidelines
 ├── rules/
@@ -44,10 +44,10 @@ targets: [antigravity, cursor, claude, copilot, codex, grok, windsurf]
 
 ### How `AGENTS.md` and `CLAUDE.md` Stay Idiomatic
 
-- **`AGENTS.md`** receives repository-wide guidelines from `.context/AGENTS.md` plus shared `always` rules (when `inlineAlwaysRules: true`).
-- **`CLAUDE.md`** avoids duplicating `AGENTS.md`: it imports `@AGENTS.md`, imports `@.context/memory/handoff.md`, adds backtick pointers (`` `.claude/context/<id>.md` ``) for `decisions.md` and degraded `auto` rules, and appends `.context/overrides/claude.md`.
-- **Tool-specific guidance** lives in `.context/overrides/<tool>.md` (`antigravity.md`, `claude.md`, `cursor.md`, `copilot.md`, `codex.md`, `grok.md`, `windsurf.md`) or via `targets: [...]` in rule frontmatter.
-- **No silent overwrites**: pre-existing unmanaged files are flagged as `foreign` until you run `ctxsync import`, review `.context/`, and confirm with `ctxsync sync --yes`.
+- **`AGENTS.md`** receives repository-wide guidelines from `.ctxsync_context/AGENTS.md` plus shared `always` rules (when `inlineAlwaysRules: true`).
+- **`CLAUDE.md`** avoids duplicating `AGENTS.md`: it imports `@AGENTS.md`, imports `@.ctxsync_context/memory/handoff.md`, adds backtick pointers (`` `.claude/context/<id>.md` ``) for `decisions.md` and degraded `auto` rules, and appends `.ctxsync_context/overrides/claude.md`.
+- **Tool-specific guidance** lives in `.ctxsync_context/overrides/<tool>.md` (`antigravity.md`, `claude.md`, `cursor.md`, `copilot.md`, `codex.md`, `grok.md`, `windsurf.md`) or via `targets: [...]` in rule frontmatter.
+- **No silent overwrites**: pre-existing unmanaged files are flagged as `foreign` until you run `ctxsync import`, review `.ctxsync_context/`, and confirm with `ctxsync sync --yes`.
 
 ---
 
@@ -67,21 +67,21 @@ targets: [antigravity, cursor, claude, copilot, codex, grok, windsurf]
 
 | Command & Flags | Exit Code | What It Does |
 |---|---|---|
-| `ctxsync init [--global] [--home <dir>]` | `0` ok, `1` error | Scaffolds `.context/` (`context.json`, starter `AGENTS.md`, example `rules/code-style.md`, `memory/`) without overwriting existing files. With `--global`, initializes `~/.context/`. |
-| `ctxsync import [--from <a,b,...>] [--dry-run]` | `0` ok, `1` error | Scans existing IDE locations (`.agents/rules/`, `.agents/skills/`, `.agent/skills/`, `.cursor/rules/**/*.mdc`, `CLAUDE.md`, `.claude/rules/`, `.claude/skills/`, `.github/copilot-instructions.md`, `.github/instructions/`, `AGENTS.md`, `GEMINI.md`, `.windsurf/rules/`, `AGENTS.override.md`, `.grok/rules/*.md`) and imports them into `.context/`. Deduplicates `>= 90%` similar rules, prints inline diffs for partially diverging rules (`<!-- ctxsync: merge conflict -->`), and never deletes originals. |
-| `ctxsync sync [--check] [--dry-run] [--yes\|-y] [--force] [--global] [--home <dir>]` | `0` clean, `1` drift/conflict/error | Renders `.context/` through all enabled adapters using 3-way SHA-256 comparison (render vs. `.sync-lock.json` vs. disk) and writes files atomically:<br>• **Merge conflict guard**: Aborts (`exit 1`) on unresolved merge conflicts unless `--force` is passed.<br>• `--dry-run`: Preview planned actions without touching disk.<br>• `--check`: Read-only CI/pre-commit drift check.<br>• `--yes` (`-y`): Confirm overwriting pre-existing `foreign` files or `--global` writes.<br>• `--force`: Overwrite manually edited `conflict` files, delete modified stale files, and bypass the merge-conflict guard.<br>• `--global`: Sync `~/.context/` into `~/.gemini/` and `~/.claude/`. |
+| `ctxsync init [--global] [--home <dir>]` | `0` ok, `1` error | Scaffolds `.ctxsync_context/` (`context.json`, starter `AGENTS.md`, example `rules/code-style.md`, `memory/`) without overwriting existing files. With `--global`, initializes `~/.ctxsync_context/`. |
+| `ctxsync import [--from <a,b,...>] [--dry-run]` | `0` ok, `1` error | Scans existing IDE locations (`.agents/rules/`, `.agents/skills/`, `.agent/skills/`, `.cursor/rules/**/*.mdc`, `CLAUDE.md`, `.claude/rules/`, `.claude/skills/`, `.github/copilot-instructions.md`, `.github/instructions/`, `AGENTS.md`, `GEMINI.md`, `.windsurf/rules/`, `AGENTS.override.md`, `.grok/rules/*.md`) and imports them into `.ctxsync_context/`. Deduplicates `>= 90%` similar rules, prints inline diffs for partially diverging rules (`<!-- ctxsync: merge conflict -->`), and never deletes originals. |
+| `ctxsync sync [--check] [--dry-run] [--yes\|-y] [--force] [--global] [--home <dir>]` | `0` clean, `1` drift/conflict/error | Renders `.ctxsync_context/` through all enabled adapters using 3-way SHA-256 comparison (render vs. `.sync-lock.json` vs. disk) and writes files atomically:<br>• **Merge conflict guard**: Aborts (`exit 1`) on unresolved merge conflicts unless `--force` is passed.<br>• `--dry-run`: Preview planned actions without touching disk.<br>• `--check`: Read-only CI/pre-commit drift check.<br>• `--yes` (`-y`): Confirm overwriting pre-existing `foreign` files or `--global` writes.<br>• `--force`: Overwrite manually edited `conflict` files, delete modified stale files, and bypass the merge-conflict guard.<br>• `--global`: Sync `~/.ctxsync_context/` into `~/.gemini/` and `~/.claude/`. |
 | `ctxsync diff` | `0` ok, `1` error | Prints a line-by-line unified diff of every file `ctxsync sync` would create, update, conflict on, or delete. |
-| `ctxsync adopt <file>` | `0` ok, `1` error | Parses a manually edited generated file via its owning adapter, copies changes back to `.context/`, saves unrecognized tool-specific frontmatter to `.context/overrides/<tool>.md`, and immediately re-syncs all targets. |
+| `ctxsync adopt <file>` | `0` ok, `1` error | Parses a manually edited generated file via its owning adapter, copies changes back to `.ctxsync_context/`, saves unrecognized tool-specific frontmatter to `.ctxsync_context/overrides/<tool>.md`, and immediately re-syncs all targets. |
 | `ctxsync explain <file>` | `0` ok, `1` error | Evaluates which rules apply to a repository-relative file path across every enabled target adapter, including explicit `[DEGRADED: ...]` notes and memory status. |
 | `ctxsync lint` | `0` no errors, `1` lint errors | Runs static and security checks: unresolved merge conflicts, per-adapter file byte limits (`24,000` B Antigravity, `12,000` B Windsurf), combined always-on token estimate vs. `lint.maxAlwaysTokens` (default `8,000`), empty bodies / weak descriptions, overlapping or contradictory rules, leaked secrets (`error`), risky shell commands (`curl`, `wget`, `rm -rf`, `Invoke-WebRequest`, `\| sh`), and memory line limits. |
-| `ctxsync watch [--yes\|-y]` | `0` on SIGINT/SIGTERM | Watches `.context/` recursively (debounced) and re-syncs automatically on edits. |
+| `ctxsync watch [--yes\|-y]` | `0` on SIGINT/SIGTERM | Watches `.ctxsync_context/` recursively (debounced) and re-syncs automatically on edits. |
 | `ctxsync hook install` | `0` ok, `1` error | Idempotently installs a `ctxsync sync --check` block into `.git/hooks/pre-commit`. |
 | `ctxsync install <harness\|all> [--global\|--project] [--home <dir>] [--dry-run]` | `0` ok, `1` error | Installs the native plugin, MCP server (`ctx`), lifecycle hooks, and slash commands/skills for `antigravity`, `claude`, `codex`, `grok`, `cursor`, `copilot`, `windsurf`, or `all`. Safely merges into existing JSON/TOML configs without overwriting unrelated entries. |
 | `ctxsync uninstall <harness\|all> [--global\|--project] [--home <dir>] [--dry-run]` | `0` ok, `1` error | Cleanly removes Code Agents Context Sync plugin files, hooks, and MCP entries for the target harness(es) while preserving unrelated user configuration. |
 | `ctxsync mcp` | `0` on EOF | Starts the local stdio JSON-RPC 2.0 MCP server exposing all 8 Code Agents Context Sync tools. |
-| `ctxsync doctor [--mcp]` | `0` ok | Prints workspace health: `.context/` counts, targets, drift, unresolved merge conflicts, degradations, always-on token footprint, lint counts, and plugin status across all 7 harnesses. Pass `--mcp` to print manual MCP config snippets. |
+| `ctxsync doctor [--mcp]` | `0` ok | Prints workspace health: `.ctxsync_context/` counts, targets, drift, unresolved merge conflicts, degradations, always-on token footprint, lint counts, and plugin status across all 7 harnesses. Pass `--mcp` to print manual MCP config snippets. |
 | `ctxsync export [--out\|-o <file.zip>] [--source-only] [--global] [--home <dir>] [--allow-secrets]` | `0` ok, `1` error | Exports skills, `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, rules, memory, overrides, and IDE configs plus `export-manifest.json` into a deterministic ZIP archive (blocks export if secrets are detected unless `--allow-secrets` is passed). |
-| `ctxsync eject` | `0` ok, `1` error | Strips `<!-- ctxsync: generated from ... -->` markers from lock-tracked files and deletes `.context/.sync-lock.json`, leaving all generated files intact as normal editable files. |
+| `ctxsync eject` | `0` ok, `1` error | Strips `<!-- ctxsync: generated from ... -->` markers from lock-tracked files and deletes `.ctxsync_context/.sync-lock.json`, leaving all generated files intact as normal editable files. |
 | `ctxsync help` | `0` | Displays CLI usage. |
 
 ---
@@ -90,11 +90,11 @@ targets: [antigravity, cursor, claude, copilot, codex, grok, windsurf]
 
 | Command | How It Triggers | What It Does |
 |---|---|---|
-| `/handoff` | Manual only (`disable-model-invocation: true`) | Summarizes the current session (`goal`, `done`, `next`, optional `doNotTouch` & `questions`), previews the draft for confirmation, and writes `.context/memory/handoff.md` (`<= 40` lines) via `memory_handoff`. |
+| `/handoff` | Manual only (`disable-model-invocation: true`) | Summarizes the current session (`goal`, `done`, `next`, optional `doNotTouch` & `questions`), previews the draft for confirmation, and writes `.ctxsync_context/memory/handoff.md` (`<= 40` lines) via `memory_handoff`. |
 | `/sync-context` | Manual or model-assisted | Runs `context_status`, surfaces unresolved `mergeConflicts`, previews the `context_sync` dry-run plan, and applies changes after confirmation. |
 | `/export-context` | Manual only (`disable-model-invocation: true`) | Calls `context_export` to package rules, skills, memory, and IDE configs into a `.zip` archive (rejects secrets). |
 | `/remember` | Manual or automatic on conventions (*"always..."*, *"never..."*, *"we decided..."*) | Classifies a statement as either an ongoing coding rule (`rules_add`) or an architectural decision (`memory_add_decision`), previews it for confirmation, and saves + syncs across all targets. |
-| `/fresh` *(prompt modifier)* | Include `/fresh` in your first prompt | Tells the `SessionStart` hook to skip injecting `.context/memory/handoff.md` when starting an unrelated task. |
+| `/fresh` *(prompt modifier)* | Include `/fresh` in your first prompt | Tells the `SessionStart` hook to skip injecting `.ctxsync_context/memory/handoff.md` when starting an unrelated task. |
 
 ---
 
@@ -104,13 +104,13 @@ Exposed over stdio JSON-RPC 2.0 via `node <plugin>/scripts/ctxsync.mjs mcp` (or 
 
 | MCP Tool | Arguments | What It Does |
 |---|---|---|
-| `context_status` | `workspacePath?` | Returns JSON status of `.context/`, targets, drift details, `mergeConflicts`, degraded rules, always-on token count vs. limit, and lint issues. |
+| `context_status` | `workspacePath?` | Returns JSON status of `.ctxsync_context/`, targets, drift details, `mergeConflicts`, degraded rules, always-on token count vs. limit, and lint issues. |
 | `context_sync` | `apply?` (default `false`), `yes?` (default `false`), `force?` (default `false`), `workspacePath?` | Dry-run sync plan (`apply: false`) or atomic write (`apply: true`); refuses to write while unresolved merge conflicts exist unless `force: true`. |
-| `rules_add` | `id`, `activation` (`always\|auto\|files\|manual`), `body`, `description?`, `files?`, `targets?`, `workspacePath?` | Validates kebab-case `id`, rejects secrets, writes `.context/rules/<id>.md`, and immediately syncs all targets. |
+| `rules_add` | `id`, `activation` (`always\|auto\|files\|manual`), `body`, `description?`, `files?`, `targets?`, `workspacePath?` | Validates kebab-case `id`, rejects secrets, writes `.ctxsync_context/rules/<id>.md`, and immediately syncs all targets. |
 | `rules_explain` | `path`, `workspacePath?` | Returns per-target breakdown of active/conditional rules and degradations for `path`. |
-| `memory_add_decision` | `title`, `decision`, `why`, `rejected?`, `affects?`, `source?`, `workspacePath?` | Rejects secrets, assigns the next sequential `D-NNN` ID, prepends a `<= 6`-line entry to `.context/memory/decisions.md`, and syncs targets. |
-| `memory_handoff` | `goal`, `done[]`, `next[]`, `doNotTouch[]?`, `questions[]?`, `source?`, `workspacePath?` | Rejects secrets, enforces the `<= 40`-line cap, overwrites `.context/memory/handoff.md`, and syncs targets. |
-| `memory_search` | `q`, `workspacePath?` | Searches `.context/memory/decisions.md`, `handoff.md`, `.context/rules/*.md`, and `.context/AGENTS.md`, returning ranked snippets with IDs. |
+| `memory_add_decision` | `title`, `decision`, `why`, `rejected?`, `affects?`, `source?`, `workspacePath?` | Rejects secrets, assigns the next sequential `D-NNN` ID, prepends a `<= 6`-line entry to `.ctxsync_context/memory/decisions.md`, and syncs targets. |
+| `memory_handoff` | `goal`, `done[]`, `next[]`, `doNotTouch[]?`, `questions[]?`, `source?`, `workspacePath?` | Rejects secrets, enforces the `<= 40`-line cap, overwrites `.ctxsync_context/memory/handoff.md`, and syncs targets. |
+| `memory_search` | `q`, `workspacePath?` | Searches `.ctxsync_context/memory/decisions.md`, `handoff.md`, `.ctxsync_context/rules/*.md`, and `.ctxsync_context/AGENTS.md`, returning ranked snippets with IDs. |
 | `context_export` | `outputPath?`, `includeGenerated?` (default `true`), `workspacePath?` | Exports context, skills, memory, and IDE configs into a deterministic ZIP inside the workspace (rejects secrets and path traversal). |
 
 ---
@@ -151,7 +151,7 @@ Exported from `dist/index.mjs` (TypeScript declarations in `dist/types/index.d.t
 
 ## 6. Security & Governance
 
-- **Protect `.context/` with `CODEOWNERS`**: This repo ships `.github/CODEOWNERS` as an example—add `.context/ @your-org/maintainers` so rule changes require review.
+- **Protect `.ctxsync_context/` with `CODEOWNERS`**: This repo ships `.github/CODEOWNERS` as an example—add `.ctxsync_context/ @your-org/maintainers` so rule changes require review.
 - **Secret blocking**: `ctxsync lint`, `ctxsync export`, `rules_add`, `memory_add_decision`, and `memory_handoff` scan for API keys, tokens, and private keys and reject writes containing secrets.
 - **Dangerous command audit**: `ctxsync lint` warns on `curl`, `wget`, `rm -rf`, `Invoke-WebRequest`, and `| sh` patterns inside rules.
 - **Strict workspace boundary**: The sync engine refuses writes outside the repository root (including through symlinks). Global sync requires explicit `ctxsync sync --global --yes`.

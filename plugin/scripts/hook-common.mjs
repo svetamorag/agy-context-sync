@@ -66,7 +66,7 @@ export function extractTargetFile(ev) {
 }
 
 /**
- * Resolve the `.context/` repository root from any supported harness payload.
+ * Resolve the `.ctxsync_context/` repository root from any supported harness payload.
  */
 export function resolveContextRoot(ev, target) {
   if (ev && typeof ev === "object") {

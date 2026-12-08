@@ -17,12 +17,12 @@ describe("Conflicts (all 5 Sync Plan decision rows) & adopt", () => {
     try {
       // Pre-existing unmanaged file (Row 5: foreign)
       writeFiles(dir, {
-        ".context/context.json": JSON.stringify({
+        ".ctxsync_context/context.json": JSON.stringify({
           targets: ["antigravity", "cursor", "claude", "copilot", "agents-md"],
         }),
-        ".context/rules/api.md":
+        ".ctxsync_context/rules/api.md":
           '---\nid: api\nactivation: files\ndescription: API conventions\nfiles: ["src/api/**"]\n---\n\nOriginal API rule.\n',
-        ".context/rules/temp.md":
+        ".ctxsync_context/rules/temp.md":
           '---\nid: temp\nactivation: files\nfiles: ["src/tmp/**"]\n---\n\nTemporary rule.\n',
         ".cursor/rules/api.mdc": "---\nglobs: src/api/**\nalwaysApply: false\n---\n\nPre-existing cursor rule.\n",
       });
@@ -58,7 +58,7 @@ describe("Conflicts (all 5 Sync Plan decision rows) & adopt", () => {
 
       // Row 3: Source changed (disk == lock, render != lock) -> update
       writeFiles(dir, {
-        ".context/rules/api.md":
+        ".ctxsync_context/rules/api.md":
           '---\nid: api\nactivation: files\ndescription: API conventions\nfiles: ["src/api/**"]\n---\n\nUpdated API rule from source.\n',
       });
       const plan3 = computeSyncPlan(loadContextModel(dir));
@@ -100,7 +100,7 @@ describe("Conflicts (all 5 Sync Plan decision rows) & adopt", () => {
         fs.readFileSync(staleModified, "utf8") + "\nManual edit on stale file.\n",
         "utf8",
       );
-      fs.unlinkSync(path.join(dir, ".context/rules/temp.md"));
+      fs.unlinkSync(path.join(dir, ".ctxsync_context/rules/temp.md"));
 
       const planStale = computeSyncPlan(loadContextModel(dir));
       assert.equal(
@@ -122,14 +122,14 @@ describe("Conflicts (all 5 Sync Plan decision rows) & adopt", () => {
     }
   });
 
-  it("adopt pulls manual edit back into .context/rules/<id>.md, saves unknown tool fields to overrides/, and re-syncs", () => {
+  it("adopt pulls manual edit back into .ctxsync_context/rules/<id>.md, saves unknown tool fields to overrides/, and re-syncs", () => {
     const dir = createTempRepo();
     try {
       writeFiles(dir, {
-        ".context/context.json": JSON.stringify({
+        ".ctxsync_context/context.json": JSON.stringify({
           targets: ["antigravity", "cursor", "claude", "copilot", "agents-md"],
         }),
-        ".context/rules/api.md":
+        ".ctxsync_context/rules/api.md":
           '---\nid: api\nactivation: files\ndescription: API conventions\nfiles: ["src/api/**"]\n---\n\nAlways return JSON.\n',
       });
       syncRepo(dir);
@@ -145,7 +145,7 @@ describe("Conflicts (all 5 Sync Plan decision rows) & adopt", () => {
           "alwaysApply: false",
           "cursorPriority: high",
           "---",
-          "<!-- ctxsync: generated from .context/rules/api.md — edit the source, then run `npx ctxsync sync` -->",
+          "<!-- ctxsync: generated from .ctxsync_context/rules/api.md — edit the source, then run `npx ctxsync sync` -->",
           "",
           "Always return JSON with RFC 7807 error objects.",
           "",
@@ -154,13 +154,13 @@ describe("Conflicts (all 5 Sync Plan decision rows) & adopt", () => {
       );
 
       const adopted = adoptGeneratedFile(dir, ".cursor/rules/api.mdc");
-      assert.ok(adopted.updatedSources.includes(".context/rules/api.md"));
-      assert.ok(adopted.updatedSources.includes(".context/overrides/cursor.md"));
+      assert.ok(adopted.updatedSources.includes(".ctxsync_context/rules/api.md"));
+      assert.ok(adopted.updatedSources.includes(".ctxsync_context/overrides/cursor.md"));
       assert.equal(adopted.warnings.length, 1);
       assert.match(adopted.warnings[0], /cursorPriority/);
 
       // Source updated
-      const srcContent = fs.readFileSync(path.join(dir, ".context/rules/api.md"), "utf8");
+      const srcContent = fs.readFileSync(path.join(dir, ".ctxsync_context/rules/api.md"), "utf8");
       assert.ok(srcContent.includes("RFC 7807 error objects"));
 
       // Propagated to Antigravity, Claude Code, and Copilot automatically

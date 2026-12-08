@@ -257,7 +257,7 @@ function pruneEmptyParentDirs(repoRoot: string, deletedAbsPath: string): void {
 }
 
 /**
- * Apply a computed SyncPlan atomically and update `.context/.sync-lock.json`.
+ * Apply a computed SyncPlan atomically and update `.ctxsync_context/.sync-lock.json`.
  */
 export function applySyncPlan(
   model: ContextModel,
@@ -483,7 +483,7 @@ export function formatUnifiedDiff(
 
 /**
  * `ctxsync eject`: strip ctxsync generated markers from all lock-tracked files
- * and delete `.context/.sync-lock.json` so files remain normal editable files.
+ * and delete `.ctxsync_context/.sync-lock.json` so files remain normal editable files.
  */
 export function ejectRepo(repoRoot: string): { strippedFiles: string[]; lockRemoved: boolean } {
   const lock = readLock(repoRoot);

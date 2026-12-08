@@ -26,13 +26,13 @@ describe("Round-trip: import(render(x)) == x", () => {
       const dir = createTempRepo();
       try {
         writeFiles(dir, {
-          ".context/context.json": JSON.stringify({
+          ".ctxsync_context/context.json": JSON.stringify({
             targets: [adapter.id],
             inlineAlwaysRules: false,
           }),
-          ".context/rules/core.md":
+          ".ctxsync_context/rules/core.md":
             "---\nid: core\nactivation: always\ndescription: Core coding convention\n---\n\nAlways validate inputs at system boundaries.\n",
-          ".context/rules/sql.md":
+          ".ctxsync_context/rules/sql.md":
             '---\nid: sql\nactivation: files\ndescription: SQL migration hygiene\nfiles:\n  - "migrations/**/*.sql"\n  - "prisma/**/*.prisma"\n---\n\nEvery migration must have a down.sql rollback.\n',
         });
 
@@ -59,13 +59,13 @@ describe("Round-trip: import(render(x)) == x", () => {
       const dir = createTempRepo();
       try {
         writeFiles(dir, {
-          ".context/context.json": JSON.stringify({
+          ".ctxsync_context/context.json": JSON.stringify({
             targets: [adapter.id],
             inlineAlwaysRules: false,
           }),
-          ".context/rules/perf.md":
+          ".ctxsync_context/rules/perf.md":
             "---\nid: perf\nactivation: auto\ndescription: When optimizing hot loops or latency\n---\n\nBenchmark before and after optimizing.\n",
-          ".context/rules/release.md":
+          ".ctxsync_context/rules/release.md":
             "---\nid: release\nactivation: manual\ndescription: Release checklist\n---\n\nVerify changelog and tag version.\n",
         });
 

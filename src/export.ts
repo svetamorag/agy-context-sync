@@ -25,7 +25,7 @@ export interface ExportOptions {
   outputPath?: string;
   /** Include generated/IDE files (AGENTS.md, CLAUDE.md, .agents/, .cursor/, .claude/, .github/, etc.). Default: true */
   includeGenerated?: boolean;
-  /** Export global laptop profile (~/.context, ~/.gemini, ~/.claude) instead of a repository */
+  /** Export global laptop profile (~/.ctxsync_context, ~/.gemini, ~/.claude) instead of a repository */
   global?: boolean;
   /** Override home directory when global=true (defaults to os.homedir()) */
   homeDir?: string;
@@ -102,12 +102,12 @@ function isLikelyText(buf: Buffer): boolean {
 }
 
 function categorizePath(relPath: string): ExportFileCategory {
-  if (relPath.startsWith(".context/memory/")) return "memory";
-  if (relPath.startsWith(".context/skills/") || relPath.includes("/skills/")) return "skills";
-  if (relPath === ".context/context.json" || relPath.endsWith("mcp.json") || relPath.endsWith("settings.json")) {
+  if (relPath.startsWith(".ctxsync_context/memory/")) return "memory";
+  if (relPath.startsWith(".ctxsync_context/skills/") || relPath.includes("/skills/")) return "skills";
+  if (relPath === ".ctxsync_context/context.json" || relPath.endsWith("mcp.json") || relPath.endsWith("settings.json")) {
     return "config";
   }
-  if (relPath.startsWith(".context/")) return "source";
+  if (relPath.startsWith(".ctxsync_context/")) return "source";
   if (
     relPath === "AGENTS.md" ||
     relPath === "AGENTS.override.md" ||
@@ -212,7 +212,7 @@ export function exportContextZip(
 
   const collected = new Map<string, { content: Buffer; executable: boolean }>();
 
-  // 1. Canonical .context/ directory (rules, skills, overrides, memory, context.json, lock)
+  // 1. Canonical .ctxsync_context/ directory (rules, skills, overrides, memory, context.json, lock)
   collectRecursive(scanRoot, CONTEXT_DIR_NAME, collected, resolvedOutPath);
 
   // 2. Generated / IDE configurations, root instructions, skills, and settings
@@ -227,7 +227,7 @@ export function exportContextZip(
       collectRecursive(scanRoot, dir, collected, resolvedOutPath);
     }
 
-    // Also include any custom-adapter files tracked in .context/.sync-lock.json
+    // Also include any custom-adapter files tracked in .ctxsync_context/.sync-lock.json
     const lock = readLock(scanRoot);
     for (const trackedPath of Object.keys(lock.files).sort(compareStrings)) {
       try {
@@ -242,7 +242,7 @@ export function exportContextZip(
     throw new Error(
       isGlobal
         ? `Nothing to export in global profile (${scanRoot}). Run "ctxsync init --global" first.`
-        : `Nothing to export in "${scanRoot}" (no .context/, AGENTS.md, CLAUDE.md, skills, or IDE rules found).`,
+        : `Nothing to export in "${scanRoot}" (no .ctxsync_context/, AGENTS.md, CLAUDE.md, skills, or IDE rules found).`,
     );
   }
 

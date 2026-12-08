@@ -84,7 +84,7 @@ function buildClaudeCodePlugin(pkg, bundledCtxSyncPath) {
     displayName: "Code Agents Context Sync",
     version: pkg.version,
     description:
-      "One source (.context/) for rules, skills, and project memory synced to Claude Code, Antigravity, Cursor, Codex, Grok Build, Copilot, and Windsurf.",
+      "One source (.ctxsync_context/) for rules, skills, and project memory synced to Claude Code, Antigravity, Cursor, Codex, Grok Build, Copilot, and Windsurf.",
     author: { name: "Sveta Morag", url: "https://github.com/svetamorag" },
     repository: "https://github.com/svetamorag/code-agents-context-sync",
     license: "MIT",
@@ -163,13 +163,13 @@ function buildClaudeCodePlugin(pkg, bundledCtxSyncPath) {
     path.join(out, "README.md"),
     `# Code Agents Context Sync — Claude Code Plugin
 
-Keep one plain-Markdown source of truth (\`.context/\`) for repository coding rules, Agent Skills, and project memory, and compile it deterministically into \`CLAUDE.md\`, \`.claude/rules/\`, \`AGENTS.md\`, \`.agents/\`, \`.cursor/rules/\`, \`.grok/\`, and \`.github/\` without drift.
+Keep one plain-Markdown source of truth (\`.ctxsync_context/\`) for repository coding rules, Agent Skills, and project memory, and compile it deterministically into \`CLAUDE.md\`, \`.claude/rules/\`, \`AGENTS.md\`, \`.agents/\`, \`.cursor/rules/\`, \`.grok/\`, and \`.github/\` without drift.
 
 ## What Is Included
 
 - **MCP server (\`ctx\`)**: Exposes 8 local stdio tools (\`context_status\`, \`context_sync\`, \`context_export\`, \`rules_add\`, \`rules_explain\`, \`memory_add_decision\`, \`memory_handoff\`, \`memory_search\`).
 - **Skills / slash commands**: \`/handoff\`, \`/remember\`, \`/sync-context\`, and \`/export-context\`.
-- **Lifecycle hooks**: \`SessionStart\` injects recent handoff notes, \`PreToolUse\` blocks accidental edits to generated files, \`PostToolUse\` auto-syncs targets when \`.context/\` changes, and optional \`Stop\` reminds you to update \`handoff.md\`.
+- **Lifecycle hooks**: \`SessionStart\` injects recent handoff notes, \`PreToolUse\` blocks accidental edits to generated files, \`PostToolUse\` auto-syncs targets when \`.ctxsync_context/\` changes, and optional \`Stop\` reminds you to update \`handoff.md\`.
 
 ## Setup & Usage
 
@@ -194,7 +194,7 @@ function buildCodexPlugin(pkg, bundledCtxSyncPath) {
     displayName: "Code Agents Context Sync",
     version: pkg.version,
     description:
-      "One source (.context/) for rules, skills, and project memory synced to Codex, Antigravity, Claude Code, Cursor, Copilot, and Windsurf.",
+      "One source (.ctxsync_context/) for rules, skills, and project memory synced to Codex, Antigravity, Claude Code, Cursor, Copilot, and Windsurf.",
     skills: "skills",
     mcpServers: "mcp.json",
     hooks: "hooks/hooks.json",
@@ -291,7 +291,7 @@ function buildGrokPlugin(pkg, bundledCtxSyncPath) {
     displayName: "Code Agents Context Sync",
     version: pkg.version,
     description:
-      "One source (.context/) for rules, skills, and project memory synced to Grok Build, Antigravity, Claude Code, Codex, Cursor, Copilot, and Windsurf.",
+      "One source (.ctxsync_context/) for rules, skills, and project memory synced to Grok Build, Antigravity, Claude Code, Codex, Cursor, Copilot, and Windsurf.",
     skills: "skills",
     mcpServers: "mcp.json",
     hooks: "hooks/hooks.json",
@@ -385,7 +385,7 @@ function buildCursorPlugin(pkg, bundledCtxSyncPath, skills, memoryRuleBody) {
     displayName: "Code Agents Context Sync",
     version: pkg.version,
     description:
-      "One source (.context/) for rules, skills, and project memory synced to Cursor, Antigravity, Claude Code, Codex, Copilot, and Windsurf.",
+      "One source (.ctxsync_context/) for rules, skills, and project memory synced to Cursor, Antigravity, Claude Code, Codex, Copilot, and Windsurf.",
     mcpServers: "mcp.json",
     hooks: "hooks/hooks.json",
     skills: "skills",

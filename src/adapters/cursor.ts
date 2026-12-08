@@ -179,7 +179,7 @@ export const cursorAdapter: Adapter = {
     // memory/handoff.md -> .cursor/rules/ctx-handoff.mdc (alwaysApply: true)
     if (model.memory.handoff) {
       const fm = serializeFrontmatter([
-        { key: "description", value: "Current project handoff state (auto-synced from .context/memory/handoff.md)" },
+        { key: "description", value: "Current project handoff state (auto-synced from .ctxsync_context/memory/handoff.md)" },
         { key: "alwaysApply", value: true },
       ]);
       out.push(
@@ -204,7 +204,7 @@ export const cursorAdapter: Adapter = {
         {
           key: "description",
           value:
-            "Before making architectural decisions or choosing libraries, read .context/memory/decisions.md or call memory_search.",
+            "Before making architectural decisions or choosing libraries, read .ctxsync_context/memory/decisions.md or call memory_search.",
         },
         { key: "alwaysApply", value: false },
       ]);
@@ -216,7 +216,7 @@ export const cursorAdapter: Adapter = {
               frontmatter: fm,
               sources: [model.memory.decisions.sourcePath],
               body:
-                "Consult `.context/memory/decisions.md` (or call the `memory_search` MCP tool) before making architectural decisions or selecting libraries.",
+                "Consult `.ctxsync_context/memory/decisions.md` (or call the `memory_search` MCP tool) before making architectural decisions or selecting libraries.",
             }),
             sourceIds: [model.memory.decisions.sourcePath],
           },

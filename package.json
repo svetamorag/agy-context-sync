@@ -1,7 +1,7 @@
 {
   "name": "ctxsync",
   "version": "1.0.0",
-  "description": "Code Agents Context Sync (ctxsync) — one source (.context/) for AI coding rules, skills, and project memory synced to Antigravity, Claude Code, Codex, Grok Build, Cursor, GitHub Copilot, and Windsurf. Local, deterministic, zero telemetry.",
+  "description": "Code Agents Context Sync (ctxsync) — one source (.ctxsync_context/) for AI coding rules, skills, and project memory synced to Antigravity, Claude Code, Codex, Grok Build, Cursor, GitHub Copilot, and Windsurf. Local, deterministic, zero telemetry.",
   "license": "MIT",
   "repository": {
     "type": "git",

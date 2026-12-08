@@ -2,33 +2,33 @@
   ".agents/rules/pkg-api.md": {
     "adapter": "antigravity",
     "sources": [
-      ".context/rules/pkg-api.md"
+      ".ctxsync_context/rules/pkg-api.md"
     ],
     "degraded": null,
-    "content": "---\ntrigger: glob\ndescription: API package rules\nglobs: \"packages/api/src/**/*.ts, packages/shared/src/**/*.ts\"\n---\n<!-- ctxsync: generated from .context/rules/pkg-api.md — edit the source, then run `npx ctxsync sync` -->\n\nValidate all DTOs with zod.\n"
+    "content": "---\ntrigger: glob\ndescription: API package rules\nglobs: \"packages/api/src/**/*.ts, packages/shared/src/**/*.ts\"\n---\n<!-- ctxsync: generated from .ctxsync_context/rules/pkg-api.md — edit the source, then run `npx ctxsync sync` -->\n\nValidate all DTOs with zod.\n"
   },
   ".claude/rules/pkg-api.md": {
     "adapter": "claude",
     "sources": [
-      ".context/rules/pkg-api.md"
+      ".ctxsync_context/rules/pkg-api.md"
     ],
     "degraded": null,
-    "content": "---\npaths:\n  - \"packages/api/src/**/*.ts\"\n  - \"packages/shared/src/**/*.ts\"\n---\n<!-- ctxsync: generated from .context/rules/pkg-api.md — edit the source, then run `npx ctxsync sync` -->\n\nValidate all DTOs with zod.\n"
+    "content": "---\npaths:\n  - \"packages/api/src/**/*.ts\"\n  - \"packages/shared/src/**/*.ts\"\n---\n<!-- ctxsync: generated from .ctxsync_context/rules/pkg-api.md — edit the source, then run `npx ctxsync sync` -->\n\nValidate all DTOs with zod.\n"
   },
   ".cursor/rules/pkg-api.mdc": {
     "adapter": "cursor",
     "sources": [
-      ".context/rules/pkg-api.md"
+      ".ctxsync_context/rules/pkg-api.md"
     ],
     "degraded": null,
-    "content": "---\ndescription: API package rules\nglobs: \"packages/api/src/**/*.ts,packages/shared/src/**/*.ts\"\nalwaysApply: false\n---\n<!-- ctxsync: generated from .context/rules/pkg-api.md — edit the source, then run `npx ctxsync sync` -->\n\nValidate all DTOs with zod.\n"
+    "content": "---\ndescription: API package rules\nglobs: \"packages/api/src/**/*.ts,packages/shared/src/**/*.ts\"\nalwaysApply: false\n---\n<!-- ctxsync: generated from .ctxsync_context/rules/pkg-api.md — edit the source, then run `npx ctxsync sync` -->\n\nValidate all DTOs with zod.\n"
   },
   ".github/instructions/pkg-api.instructions.md": {
     "adapter": "copilot",
     "sources": [
-      ".context/rules/pkg-api.md"
+      ".ctxsync_context/rules/pkg-api.md"
     ],
     "degraded": null,
-    "content": "---\napplyTo: \"packages/api/src/**/*.ts,packages/shared/src/**/*.ts\"\n---\n<!-- ctxsync: generated from .context/rules/pkg-api.md — edit the source, then run `npx ctxsync sync` -->\n\nValidate all DTOs with zod.\n"
+    "content": "---\napplyTo: \"packages/api/src/**/*.ts,packages/shared/src/**/*.ts\"\n---\n<!-- ctxsync: generated from .ctxsync_context/rules/pkg-api.md — edit the source, then run `npx ctxsync sync` -->\n\nValidate all DTOs with zod.\n"
   }
 }

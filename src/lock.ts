@@ -50,7 +50,7 @@ export function atomicWriteFile(
 }
 
 /**
- * Read `.context/.sync-lock.json`. Returns an empty lock if missing or unreadable.
+ * Read `.ctxsync_context/.sync-lock.json`. Returns an empty lock if missing or unreadable.
  */
 export function readLock(repoRoot: string): SyncLock {
   const lockPath = path.join(path.resolve(repoRoot), LOCK_FILE_REL);
@@ -72,7 +72,7 @@ export function readLock(repoRoot: string): SyncLock {
 }
 
 /**
- * Deterministically serialize and atomically write `.context/.sync-lock.json`.
+ * Deterministically serialize and atomically write `.ctxsync_context/.sync-lock.json`.
  */
 export function writeLock(repoRoot: string, lock: SyncLock): void {
   const sortedFiles: Record<string, LockFileEntry> = {};

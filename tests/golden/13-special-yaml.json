@@ -2,49 +2,49 @@
   ".agents/rules/special-yaml.md": {
     "adapter": "antigravity",
     "sources": [
-      ".context/rules/special-yaml.md"
+      ".ctxsync_context/rules/special-yaml.md"
     ],
     "degraded": null,
-    "content": "---\ntrigger: model_decision\ndescription: \"API: handle #hash, 'single' & \\\"double\\\" quotes\"\n---\n<!-- ctxsync: generated from .context/rules/special-yaml.md — edit the source, then run `npx ctxsync sync` -->\n\nBe careful with escaping.\n"
+    "content": "---\ntrigger: model_decision\ndescription: \"API: handle #hash, 'single' & \\\"double\\\" quotes\"\n---\n<!-- ctxsync: generated from .ctxsync_context/rules/special-yaml.md — edit the source, then run `npx ctxsync sync` -->\n\nBe careful with escaping.\n"
   },
   ".claude/context/special-yaml.md": {
     "adapter": "claude",
     "sources": [
-      ".context/rules/special-yaml.md"
+      ".ctxsync_context/rules/special-yaml.md"
     ],
     "degraded": "Claude Code has no model-decision trigger; emitted to .claude/context/special-yaml.md with pointer in CLAUDE.md",
-    "content": "<!-- ctxsync: generated from .context/rules/special-yaml.md — edit the source, then run `npx ctxsync sync` -->\n\nBe careful with escaping.\n"
+    "content": "<!-- ctxsync: generated from .ctxsync_context/rules/special-yaml.md — edit the source, then run `npx ctxsync sync` -->\n\nBe careful with escaping.\n"
   },
   ".cursor/rules/special-yaml.mdc": {
     "adapter": "cursor",
     "sources": [
-      ".context/rules/special-yaml.md"
+      ".ctxsync_context/rules/special-yaml.md"
     ],
     "degraded": null,
-    "content": "---\ndescription: \"API: handle #hash, 'single' & \\\"double\\\" quotes\"\nalwaysApply: false\n---\n<!-- ctxsync: generated from .context/rules/special-yaml.md — edit the source, then run `npx ctxsync sync` -->\n\nBe careful with escaping.\n"
+    "content": "---\ndescription: \"API: handle #hash, 'single' & \\\"double\\\" quotes\"\nalwaysApply: false\n---\n<!-- ctxsync: generated from .ctxsync_context/rules/special-yaml.md — edit the source, then run `npx ctxsync sync` -->\n\nBe careful with escaping.\n"
   },
   ".github/context/special-yaml.md": {
     "adapter": "copilot",
     "sources": [
-      ".context/rules/special-yaml.md"
+      ".ctxsync_context/rules/special-yaml.md"
     ],
     "degraded": "GitHub Copilot has no model-decision trigger; emitted to .github/context/special-yaml.md with pointer in .github/copilot-instructions.md",
-    "content": "<!-- ctxsync: generated from .context/rules/special-yaml.md — edit the source, then run `npx ctxsync sync` -->\n\nBe careful with escaping.\n"
+    "content": "<!-- ctxsync: generated from .ctxsync_context/rules/special-yaml.md — edit the source, then run `npx ctxsync sync` -->\n\nBe careful with escaping.\n"
   },
   ".github/copilot-instructions.md": {
     "adapter": "copilot",
     "sources": [
-      ".context/rules/special-yaml.md"
+      ".ctxsync_context/rules/special-yaml.md"
     ],
     "degraded": null,
-    "content": "<!-- ctxsync: generated from .context/rules/special-yaml.md — edit the source, then run `npx ctxsync sync` -->\n\n<!-- ctxsync:section auto-pointers -->\n## Contextual Rules (load on demand)\n\n- If API: handle #hash, 'single' & \"double\" quotes — read `.github/context/special-yaml.md`.\n<!-- /ctxsync:section -->\n"
+    "content": "<!-- ctxsync: generated from .ctxsync_context/rules/special-yaml.md — edit the source, then run `npx ctxsync sync` -->\n\n<!-- ctxsync:section auto-pointers -->\n## Contextual Rules (load on demand)\n\n- If API: handle #hash, 'single' & \"double\" quotes — read `.github/context/special-yaml.md`.\n<!-- /ctxsync:section -->\n"
   },
   "CLAUDE.md": {
     "adapter": "claude",
     "sources": [
-      ".context/rules/special-yaml.md"
+      ".ctxsync_context/rules/special-yaml.md"
     ],
     "degraded": null,
-    "content": "<!-- ctxsync: generated from .context/rules/special-yaml.md — edit the source, then run `npx ctxsync sync` -->\n\n## Contextual Rules (load on demand)\n\n- If API: handle #hash, 'single' & \"double\" quotes — read `.claude/context/special-yaml.md`.\n"
+    "content": "<!-- ctxsync: generated from .ctxsync_context/rules/special-yaml.md — edit the source, then run `npx ctxsync sync` -->\n\n## Contextual Rules (load on demand)\n\n- If API: handle #hash, 'single' & \"double\" quotes — read `.claude/context/special-yaml.md`.\n"
   }
 }

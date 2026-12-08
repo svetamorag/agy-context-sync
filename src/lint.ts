@@ -88,7 +88,7 @@ function checkTextSecurity(
         file,
         line: cmd.line,
         message: `Rule contains potentially risky command "${cmd.command}": ${cmd.snippet}`,
-        suggestion: "Review carefully in PR (use CODEOWNERS on .context/) to prevent prompt-injected commands.",
+        suggestion: "Review carefully in PR (use CODEOWNERS on .ctxsync_context/) to prevent prompt-injected commands.",
       });
     }
   }
@@ -128,7 +128,7 @@ export function lintModel(model: ContextModel, preRendered?: GeneratedFile[]): L
     issues.push({
       severity: "warning",
       code: "ALWAYS_ON_BUDGET",
-      file: ".context/context.json",
+      file: ".ctxsync_context/context.json",
       message: `Always-on rules total ~${alwaysTokens} tokens, exceeding maxAlwaysTokens (${model.config.lint.maxAlwaysTokens}).`,
       suggestion:
         "Move specialized always-on rules to activation: auto (model_decision) or files to protect Antigravity's 20,000-token global+always-on budget.",
@@ -263,7 +263,7 @@ export function lintModel(model: ContextModel, preRendered?: GeneratedFile[]): L
     }
   }
 
-  // 7. Unresolved import merge conflicts in .context/
+  // 7. Unresolved import merge conflicts in .ctxsync_context/
   for (const conflict of findUnresolvedMergeConflicts(model)) {
     const origins = conflict.variants.map((v) => v.origin).join(" vs ");
     issues.push({
@@ -275,7 +275,7 @@ export function lintModel(model: ContextModel, preRendered?: GeneratedFile[]): L
         ? `Unresolved merge conflict between ${origins}.`
         : "Unresolved `<!-- ctxsync: merge conflict -->` marker.",
       suggestion:
-        "Merge shared rules, move tool-specific text to .context/overrides/<tool>.md, and remove the conflict markers before syncing.",
+        "Merge shared rules, move tool-specific text to .ctxsync_context/overrides/<tool>.md, and remove the conflict markers before syncing.",
     });
   }
 

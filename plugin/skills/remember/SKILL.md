@@ -34,4 +34,4 @@ Choose the right storage target:
 
 - Call `rules_add` or `memory_add_decision`.
 - Both tools validate format/secrets and automatically sync changes to all configured targets (Antigravity, Cursor, Claude Code, GitHub Copilot, `AGENTS.md`).
-- Never edit generated IDE files directly (`.agents/rules/`, `.cursor/rules/`, `.claude/rules/`, `.github/instructions/`); always update `.context/`.
+- Never edit generated IDE files directly (`.agents/rules/`, `.cursor/rules/`, `.claude/rules/`, `.github/instructions/`); always update `.ctxsync_context/`.

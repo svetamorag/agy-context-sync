@@ -28,8 +28,8 @@ try {
     const repoPath = toRepoPath(root, target);
     if (
       repoPath &&
-      repoPath.startsWith(".context/") &&
-      repoPath !== ".context/.sync-lock.json"
+      repoPath.startsWith(".ctxsync_context/") &&
+      repoPath !== ".ctxsync_context/.sync-lock.json"
     ) {
       shouldSync = true;
     }

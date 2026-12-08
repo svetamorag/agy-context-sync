@@ -79,7 +79,7 @@ function detectSessionEditsAndHandoff(root, transcriptPath) {
             const target = String(
               tc?.args?.TargetFile ?? tc?.args?.file_path ?? tc?.input?.file_path ?? "",
             );
-            if (target.endsWith(".context/memory/handoff.md")) {
+            if (target.endsWith(".ctxsync_context/memory/handoff.md")) {
               updatedHandoff = true;
             } else {
               editedAnyFile = true;
@@ -108,9 +108,9 @@ function detectSessionEditsAndHandoff(root, transcriptPath) {
     if (lines.length === 0) {
       return { editedAnyFile: false, updatedHandoff: false };
     }
-    const updatedHandoff = lines.some((l) => l.includes(".context/memory/handoff.md"));
+    const updatedHandoff = lines.some((l) => l.includes(".ctxsync_context/memory/handoff.md"));
     const editedAnyFile = lines.some(
-      (l) => !l.includes(".context/memory/handoff.md") && !l.includes(".context/.sync-lock.json"),
+      (l) => !l.includes(".ctxsync_context/memory/handoff.md") && !l.includes(".ctxsync_context/.sync-lock.json"),
     );
     return { editedAnyFile, updatedHandoff };
   } catch {
@@ -135,7 +135,7 @@ try {
   const root = resolveContextRoot(ev, "");
   if (!root) replyJson({});
 
-  const cfgPath = path.join(root, ".context", "context.json");
+  const cfgPath = path.join(root, ".ctxsync_context", "context.json");
   if (!existsSync(cfgPath)) replyJson({});
   const cfg = parseContextConfig(readFileSync(cfgPath, "utf8"));
   if (!cfg.memory.stopReminder) replyJson({});
