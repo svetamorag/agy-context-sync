@@ -5,7 +5,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/svetamorag/code-agents-context-sync.git"
+    "url": "https://github.com/svetamorag/ctxsync-context-sync.git"
   },
   "type": "module",
   "engines": {

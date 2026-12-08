@@ -3,10 +3,10 @@ set -euo pipefail
 
 # Setup & verify Code Agents Context Sync across all harnesses on a fresh Ubuntu VM
 # Usage on ctxsync-test-vm:
-#   curl -fsSL https://raw.githubusercontent.com/svetamorag/code-agents-context-sync/main/scripts/vm-setup-and-verify.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/svetamorag/ctxsync-context-sync/main/scripts/vm-setup-and-verify.sh | bash
 
-REPO_URL="https://github.com/svetamorag/code-agents-context-sync.git"
-WORK_DIR="$HOME/code-agents-context-sync"
+REPO_URL="https://github.com/svetamorag/ctxsync-context-sync.git"
+WORK_DIR="$HOME/ctxsync-context-sync"
 
 echo "==> [1/6] Ensuring Node.js 22 and git are installed..."
 if ! command -v node >/dev/null 2>&1 || [ "$(node -v | cut -d. -f1 | tr -d v)" -lt 20 ]; then

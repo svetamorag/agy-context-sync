@@ -86,7 +86,7 @@ function buildClaudeCodePlugin(pkg, bundledCtxSyncPath) {
     description:
       "One source (.ctxsync_context/) for rules, skills, and project memory synced to Claude Code, Antigravity, Cursor, Codex, Grok Build, Copilot, and Windsurf.",
     author: { name: "Sveta Morag", url: "https://github.com/svetamorag" },
-    repository: "https://github.com/svetamorag/code-agents-context-sync",
+    repository: "https://github.com/svetamorag/ctxsync-context-sync",
     license: "MIT",
     mcpServers: "./.mcp.json",
     hooks: "./hooks/hooks.json",

@@ -1,6 +1,6 @@
 # Code Agents Context Sync (`ctxsync`)
 
-[![CI & Release](https://github.com/svetamorag/code-agents-context-sync/actions/workflows/ci.yml/badge.svg)](https://github.com/svetamorag/code-agents-context-sync/actions/workflows/ci.yml)
+[![CI & Release](https://github.com/svetamorag/ctxsync-context-sync/actions/workflows/ci.yml/badge.svg)](https://github.com/svetamorag/ctxsync-context-sync/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 [![Node >= 20](https://img.shields.io/badge/node-%3E%3D20-brightgreen.svg)](https://nodejs.org)
 
@@ -47,8 +47,8 @@ Requires **Node.js `>= 20`**.
 ### 1. Clone, build, and link `ctxsync`
 
 ```bash
-git clone https://github.com/svetamorag/code-agents-context-sync.git
-cd code-agents-context-sync
+git clone https://github.com/svetamorag/ctxsync-context-sync.git
+cd ctxsync-context-sync
 npm ci && npm run build && npm link
 ```
 
