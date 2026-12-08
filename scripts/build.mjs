@@ -572,15 +572,10 @@ async function build() {
     });
     fs.chmodSync(path.join(DIST, "cli.mjs"), 0o755);
 
-    // 2b. TypeScript declaration files for npm consumers
-    const tscBin = path.join(
-      ROOT,
-      "node_modules",
-      ".bin",
-      process.platform === "win32" ? "tsc.cmd" : "tsc",
-    );
-    if (fs.existsSync(tscBin)) {
-      execFileSync(tscBin, ["--emitDeclarationOnly"], {
+    // 2b. TypeScript declaration files for npm consumers (invoke via process.execPath so Windows never needs .cmd shell)
+    const tscJs = path.join(ROOT, "node_modules", "typescript", "bin", "tsc");
+    if (fs.existsSync(tscJs)) {
+      execFileSync(process.execPath, [tscJs, "--emitDeclarationOnly"], {
         cwd: ROOT,
         stdio: "inherit",
       });
