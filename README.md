@@ -4,7 +4,7 @@
 
 Local-first. Zero runtime dependencies. Zero network calls. Zero telemetry. MIT licensed.
 
-> Read the overview article: **[One `.context/`, every harness](./ARTICLE.md)** — how mixed teams (Antigravity, Claude Code, Codex, Cursor, GitHub Copilot, Windsurf) keep rules, skills, and memory aligned without forcing everyone onto the same tool.
+> Read the overview article: **[One `.context/`, every harness](./ARTICLE.md)** — how mixed teams (Antigravity, Claude Code, Codex, Grok Build, Cursor, GitHub Copilot, Windsurf) keep rules, skills, and memory aligned without forcing everyone onto the same tool.
 
 ---
 
@@ -20,6 +20,7 @@ Every AI coding tool reads project rules from a different path and frontmatter f
 | **GitHub Copilot** | `.github/copilot-instructions.md` | `.github/instructions/*.instructions.md` | `applyTo` |
 | **Windsurf** *(opt-in)* | `.windsurf/rules/ctx-agents.md` | `.windsurf/rules/*.md` | `trigger`, `description`, `globs` |
 | **Codex** *(opt-in)* | `AGENTS.md` / `AGENTS.override.md` | `.codex/context/*.md` | Pointer fallback |
+| **Grok Build (xAI)** *(opt-in)* | `AGENTS.md` / `.grok/GROK.md` | `.grok/context/*.md`, `.grok/skills/` | Pointer fallback + native skills |
 
 Instead of maintaining four diverging copies by hand, write rules once in `.context/` and let `ctxsync` render, verify in CI, and guard generated files from silent drift—while preserving project decisions and work-in-progress handoffs across sessions and IDEs.
 
@@ -94,7 +95,7 @@ The `ctxsync` engine contains **no LLM**—by design:
 
 ## Quick Start
 
-### 1. Install the Plugin for Your Harness (Antigravity, Claude Code, Codex, Cursor, Copilot, Windsurf)
+### 1. Install the Plugin for Your Harness (Antigravity, Claude Code, Codex, Grok Build, Cursor, Copilot, Windsurf)
 
 Requires **Node.js `>= 20`** on `PATH`. `npm run build` produces self-contained native plugin bundles in `dist/` (each bundling `scripts/ctxsync.mjs`, multi-harness hooks, MCP config, and the 4 skills—zero `npm install` needed).
 
@@ -105,6 +106,7 @@ Install for any harness (or `all`) with one command—existing MCP servers, hook
 npx ctxsync install antigravity   # ~/.gemini/config/plugins/ag-context-sync/
 npx ctxsync install claude        # ~/.claude/plugins/ag-context-sync/ (or --project for .mcp.json + .claude/)
 npx ctxsync install codex         # ~/.codex/plugins/ + ~/.codex/skills/ + hooks.json + config.toml
+npx ctxsync install grok          # ~/.grok/plugins/ + ~/.grok/skills/ + hooks/hooks.json + config.toml
 npx ctxsync install cursor        # ~/.cursor/plugins/ + mcp.json + hooks.json + skills/ + commands/
 npx ctxsync install copilot       # .vscode/mcp.json + .github/hooks/ + .github/skills/ + .github/prompts/
 npx ctxsync install windsurf      # ~/.codeium/windsurf/ MCP + Cascade hooks (or --project for .windsurf/)
@@ -122,6 +124,7 @@ npx ctxsync uninstall <harness|all>
 | **Antigravity** | `dist/ag-context-sync/` | `plugin.json`, `mcp_config.json`, `hooks.json` (4 lifecycle hooks), 4 skills, `rules/project-memory.md` |
 | **Claude Code** | `dist/claude-code-plugin/` | `.claude-plugin/plugin.json`, `.mcp.json`, `hooks/hooks.json` (`SessionStart`, `PreToolUse`, `PostToolUse`, `Stop`), 4 skills (`claude --plugin-dir ./dist/claude-code-plugin`) |
 | **OpenAI Codex CLI** | `dist/codex-plugin/` | `plugin.json`, `mcp.json` + `config.toml` `[mcp_servers.ctx]`, `hooks/hooks.json` (4 hooks), 4 skills |
+| **xAI Grok Build (`grok`)** | `dist/grok-plugin/` | `plugin.json`, `mcp.json` + `config.toml` `[mcp_servers.ctx]`, `hooks/hooks.json` (4 hooks), 4 skills |
 | **Cursor** | `dist/cursor-plugin/` | `.cursor-plugin/plugin.json`, `mcp.json`, `hooks/hooks.json` (`sessionStart`, `preToolUse`, `afterFileEdit`, `stop`), 4 skills, 4 `/commands`, `rules/project-memory.mdc` |
 | **GitHub Copilot / VS Code** | `dist/copilot-bundle/` | `.vscode/mcp.json`, `.github/hooks/ctxsync.json` (`sessionStart`, `preToolUse`, `postToolUse`), 4 skills, 4 `.prompt.md` slash commands, `project-memory.instructions.md` |
 | **Windsurf** | `dist/windsurf-bundle/` | `mcp_config.json`, `hooks.json` (`pre_write_code` exit-2 guard, `post_write_code` auto-sync), 4 workflows, `rules/project-memory.md` |
@@ -218,7 +221,7 @@ targets: [antigravity, cursor, claude, copilot]
 | Flag | Applies to | Description |
 |---|---|---|
 | `--cwd <path>` | All repo commands | Target a specific repository directory instead of the current working directory. |
-| `--home <path>` | `init --global`, `sync --global` | Override the home directory used for global profile sync (defaults to `os.homedir()`). |
+| `--home <path>` | `init --global`, `sync --global`, `export --global`, `install`, `uninstall` | Override the home directory used for global operations (defaults to `os.homedir()`). |
 | `-y`, `--yes` | `sync`, `watch` | Confirm replacing pre-existing unmanaged (`foreign`) files, or confirm `--global` writes. |
 | `-h`, `--help` | Any command / `ctxsync help` | Print CLI usage and exit `0`. |
 | `-v`, `--version` | Top-level | Print `ctxsync` version and exit `0`. |
@@ -228,19 +231,19 @@ targets: [antigravity, cursor, claude, copilot]
 | Command & Flags | Exit Code | What It Does |
 |---|---|---|
 | `ctxsync init [--global] [--home <dir>]` | `0` ok, `1` error | Scaffolds `.context/` (`context.json`, starter `AGENTS.md`, example `rules/code-style.md`, `memory/`) without overwriting existing files. With `--global`, initializes `~/.context/` for your laptop profile. |
-| `ctxsync import [--from <a,b,...>] [--dry-run]` | `0` ok, `1` error | Scans existing IDE locations (`.agents/rules/`, `.agents/skills/`, `.agent/skills/`, `.cursor/rules/**/*.mdc`, `CLAUDE.md`, `.claude/rules/`, `.claude/skills/`, `.github/copilot-instructions.md`, `.github/instructions/`, `AGENTS.md`, `GEMINI.md`, `.windsurf/rules/`, `AGENTS.override.md`) and imports them into `.context/`. Deduplicates rules with `>= 90%` text similarity, **immediately prints a prominent `ACTION REQUIRED` conflict summary with inline diffs** for any partially diverging rules or root instructions (`<!-- ctxsync: merge conflict -->`), and **never deletes original files**. Use `--from cursor,claude` to restrict source adapters, or `--dry-run` to preview without writing. |
-| `ctxsync sync [--check] [--dry-run] [--yes\|-y] [--force] [--global]` | `0` clean, `1` drift/conflict/error | Renders `.context/` through all enabled adapters using 3-way SHA-256 comparison (render vs. `.sync-lock.json` vs. disk) and writes files atomically:<br>• **Unresolved merge conflict guard**: Immediately prints every unresolved merge conflict with inline diffs and **aborts (`exit 1`)** instead of writing conflict markers into IDE files (unless `--force` is explicitly passed).<br>• *(default)* Creates missing files, updates files whose source changed, deletes unmodified stale files, and skips `conflict` and `foreign` files safely.<br>• `--dry-run`: Prints planned actions and any unresolved merge conflicts without touching disk.<br>• `--check`: Read-only CI/pre-commit drift check. Exits `1` on unresolved merge conflicts, missing, outdated, conflicted, or stale files; warns on `foreign` files.<br>• `--yes` (`-y`): Confirms overwriting pre-existing `foreign` files (e.g., on first sync after `import`) or confirms `--global` writes.<br>• `--force`: Overwrites manually edited `conflict` files, deletes modified stale files, and bypasses the merge-conflict guard.<br>• `--global`: Syncs `~/.context/` into `~/.gemini/` and `~/.claude/` (requires `--yes` unless `--dry-run`). |
+| `ctxsync import [--from <a,b,...>] [--dry-run]` | `0` ok, `1` error | Scans existing IDE locations (`.agents/rules/`, `.agents/skills/`, `.agent/skills/`, `.cursor/rules/**/*.mdc`, `CLAUDE.md`, `.claude/rules/`, `.claude/skills/`, `.github/copilot-instructions.md`, `.github/instructions/`, `AGENTS.md`, `GEMINI.md`, `.windsurf/rules/`, `AGENTS.override.md`, `.grok/GROK.md`) and imports them into `.context/`. Deduplicates rules with `>= 90%` text similarity, **immediately prints a prominent `ACTION REQUIRED` conflict summary with inline diffs** for any partially diverging rules or root instructions (`<!-- ctxsync: merge conflict -->`), and **never deletes original files**. Use `--from cursor,claude` to restrict source adapters, or `--dry-run` to preview without writing. |
+| `ctxsync sync [--check] [--dry-run] [--yes\|-y] [--force] [--global] [--home <dir>]` | `0` clean, `1` drift/conflict/error | Renders `.context/` through all enabled adapters using 3-way SHA-256 comparison (render vs. `.sync-lock.json` vs. disk) and writes files atomically:<br>• **Unresolved merge conflict guard**: Immediately prints every unresolved merge conflict with inline diffs and **aborts (`exit 1`)** instead of writing conflict markers into IDE files (unless `--force` is explicitly passed).<br>• *(default)* Creates missing files, updates files whose source changed, deletes unmodified stale files, and skips `conflict` and `foreign` files safely.<br>• `--dry-run`: Prints planned actions and any unresolved merge conflicts without touching disk.<br>• `--check`: Read-only CI/pre-commit drift check. Exits `1` on unresolved merge conflicts, missing, outdated, conflicted, or stale files; warns on `foreign` files.<br>• `--yes` (`-y`): Confirms overwriting pre-existing `foreign` files (e.g., on first sync after `import`) or confirms `--global` writes.<br>• `--force`: Overwrites manually edited `conflict` files, deletes modified stale files, and bypasses the merge-conflict guard.<br>• `--global`: Syncs `~/.context/` into `~/.gemini/` and `~/.claude/` (requires `--yes` unless `--dry-run`). |
 | `ctxsync diff` | `0` ok, `1` error | Prints a line-by-line unified diff (`--- a/...` / `+++ b/...`) of every file that `ctxsync sync` would create, update, conflict on, or delete. |
 | `ctxsync adopt <file>` | `0` ok, `1` error | Parses a manually edited generated file (e.g. `.cursor/rules/api.mdc`) via its owning adapter, copies the changes back to the `.context/` source file named in its marker/lock, saves any unrecognized tool-specific frontmatter fields to `.context/overrides/<tool>.md` with a warning, and immediately runs `sync` so all other IDEs receive the update. |
 | `ctxsync explain <file>` | `0` ok, `1` error | Evaluates which rules apply to a repository-relative file path (e.g. `src/billing/invoice.ts`) across every enabled target adapter, showing active (`always`, `matched-glob`) and conditional (`model-decision`, `manual-mention`) rules plus explicit `[DEGRADED: ...]` annotations and memory status. |
 | `ctxsync lint` | `0` no errors, `1` lint errors | Runs static and security checks across `.context/` and rendered outputs: unresolved import merge conflicts (`MERGE_CONFLICT` error), per-adapter file byte limits (`24,000` bytes for Antigravity, `12,000` for Windsurf), combined always-on token estimate vs. `lint.maxAlwaysTokens` (default `8,000`), empty bodies / weak descriptions, overlapping or contradictory rules, leaked secrets (`error`), risky shell commands (`curl`, `wget`, `rm -rf`, `Invoke-WebRequest`, `\| sh`), and memory line limits (`<= 6` lines per decision, `<= 40` lines for `handoff.md`). |
 | `ctxsync watch [--yes\|-y]` | `0` on SIGINT/SIGTERM | Watches `.context/` recursively (debounced, ignoring `.sync-lock.json` and temp files) and re-syncs automatically on edits—ideal for editors without lifecycle hooks (Cursor, VS Code Copilot). Pass `--yes` to allow overwriting `foreign` files. |
 | `ctxsync hook install` | `0` ok, `1` error | Idempotently installs a `ctxsync sync --check` block into `.git/hooks/pre-commit` (preserving any existing pre-commit commands and ensuring executable permissions). |
-| `ctxsync install <harness\|all> [--global\|--project] [--dry-run]` | `0` ok, `1` error | Installs the native plugin, MCP server (`ctx`), lifecycle hooks, and slash commands/skills for `antigravity`, `claude`, `codex`, `cursor`, `copilot`, `windsurf`, or `all`. Safely merges into existing JSON/TOML configs without overwriting unrelated entries. |
-| `ctxsync uninstall <harness\|all> [--global\|--project] [--dry-run]` | `0` ok, `1` error | Cleanly removes Context Sync plugin files, hooks, and MCP entries for the target harness(es) while preserving unrelated user configuration. |
-| `ctxsync mcp` | `0` on EOF | Starts the local stdio JSON-RPC 2.0 MCP server exposing all 8 AG Context Sync tools (used by Antigravity, Claude Code, Codex, Cursor, VS Code Copilot, and Windsurf). |
-| `ctxsync doctor [--mcp]` | `0` ok | Prints a workspace health summary: `.context/` counts (rules, skills, memory files), enabled targets, drift state (`none`, `out-of-sync`, `conflict`), unresolved merge conflicts (`file:line`), degraded rule count, always-on token footprint vs. limit, lint counts, and Antigravity plugin installation status. Pass `--mcp` to print ready-to-paste MCP config snippets for Cursor, Claude Code, and VS Code Copilot (never edits foreign configs). |
-| `ctxsync export [--out\|-o <file.zip>] [--source-only] [--global] [--allow-secrets]` | `0` ok, `1` error | Exports all skills, `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, rules, memory, overrides, and IDE configurations/settings (`.context/**`, `.agents/`, `.cursor/rules/`, `.claude/`, `.github/`, `.windsurf/`, `.codex/`, MCP configs) plus `export-manifest.json` into a deterministic ZIP package (defaults to `context-export.zip`). Automatically blocks export if secrets are detected unless `--allow-secrets` is passed. Use `--source-only` for `.context/` only, or `--global` to export `~/.context/`, `~/.gemini/`, and `~/.claude/`. |
+| `ctxsync install <harness\|all> [--global\|--project] [--home <dir>] [--dry-run]` | `0` ok, `1` error | Installs the native plugin, MCP server (`ctx`), lifecycle hooks, and slash commands/skills for `antigravity`, `claude`, `codex`, `grok`, `cursor`, `copilot`, `windsurf`, or `all`. Safely merges into existing JSON/TOML configs without overwriting unrelated entries. |
+| `ctxsync uninstall <harness\|all> [--global\|--project] [--home <dir>] [--dry-run]` | `0` ok, `1` error | Cleanly removes Context Sync plugin files, hooks, and MCP entries for the target harness(es) while preserving unrelated user configuration. |
+| `ctxsync mcp` | `0` on EOF | Starts the local stdio JSON-RPC 2.0 MCP server exposing all 8 AG Context Sync tools (used by Antigravity, Claude Code, Codex, Grok Build, Cursor, VS Code Copilot, and Windsurf). |
+| `ctxsync doctor [--mcp]` | `0` ok | Prints a workspace health summary: `.context/` counts (rules, skills, memory files), enabled targets, drift state (`none`, `out-of-sync`, `conflict`), unresolved merge conflicts (`file:line`), degraded rule count, always-on token footprint vs. limit, lint counts, and plugin installation status across all 7 harnesses. Pass `--mcp` to print ready-to-paste MCP config snippets for Cursor, Claude Code, VS Code Copilot, Codex, Grok Build, and Windsurf (never edits foreign configs). |
+| `ctxsync export [--out\|-o <file.zip>] [--source-only] [--global] [--home <dir>] [--allow-secrets]` | `0` ok, `1` error | Exports all skills, `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, rules, memory, overrides, and IDE configurations/settings (`.context/**`, `.agents/`, `.cursor/rules/`, `.claude/`, `.github/`, `.windsurf/`, `.codex/`, `.grok/`, MCP configs) plus `export-manifest.json` into a deterministic ZIP package (defaults to `context-export.zip`). Automatically blocks export if secrets are detected unless `--allow-secrets` is passed. Use `--source-only` for `.context/` only, or `--global` to export `~/.context/`, `~/.gemini/`, and `~/.claude/`. |
 | `ctxsync eject` | `0` ok, `1` error | Removes `<!-- ctxsync: generated from ... -->` markers from all lock-tracked files and deletes `.context/.sync-lock.json`. All generated IDE rule files stay in place as ordinary hand-editable files. |
 | `ctxsync help` | `0` | Displays the CLI help text (same as `-h` / `--help`). |
 
@@ -275,11 +278,11 @@ Exposed over stdio JSON-RPC 2.0 via `node ${PLUGIN_ROOT}/scripts/ctxsync.mjs mcp
 
 ---
 
-### 4. Antigravity Plugin Components & `agy` Management Commands
+### 4. Plugin Components, Hooks & Harness Management
 
-- **Hooks (`hooks.json`)**: `SessionStart`, `PreToolUse`, `PostToolUse`, and optional one-shot `Stop` (all fail-open, always exiting `0` with valid JSON).
+- **Hooks (`hooks.json` / `scripts/*.mjs`)**: `SessionStart`, `PreToolUse`, `PostToolUse`, and optional one-shot `Stop` (all fail-open, always exiting `0` with valid JSON—or exit `2` + `stderr` for Windsurf `pre_write_code`). Every hook script accepts `--harness <antigravity|claude|codex|grok|cursor|copilot|windsurf>` or auto-detects the harness from the stdin payload.
 - **Rule**: `rules/project-memory.md` (`trigger: model_decision` — reminds the agent to check `memory_search` before architectural/library decisions; zero `always_on` overhead).
-- **Managing the plugin with `agy`**:
+- **Managing the Antigravity plugin with `agy`**:
   ```bash
   agy plugin install ./dist/ag-context-sync                       # Install from local build
   agy plugin install https://github.com/svetamorag/agy-context-sync  # Install from GitHub
@@ -288,6 +291,24 @@ Exposed over stdio JSON-RPC 2.0 via `node ${PLUGIN_ROOT}/scripts/ctxsync.mjs mcp
   agy plugin disable ag-context-sync                              # Disable plugin temporarily
   agy plugin uninstall ag-context-sync                            # Remove plugin
   ```
+
+---
+
+### 5. Programmatic API (`import { ... } from "ctxsync"`)
+
+All core engine functions are exported from `ctxsync` (`dist/index.mjs` with TypeScript declarations in `dist/types/index.d.ts`):
+
+| Category | Exported Functions |
+|---|---|
+| **Init, Model & Sync** | `initContext`, `loadContextModel`, `parseContextConfig`, `parseRuleFile`, `serializeRule`, `renderAllAdapters`, `computeSyncPlan`, `applySyncPlan`, `syncRepo`, `checkPlanHasDrift`, `formatUnifiedDiff`, `ejectRepo`, `syncGlobalProfile` |
+| **Import, Adopt & Conflicts** | `importExistingRules`, `adoptGeneratedFile`, `findUnresolvedMergeConflicts`, `parseMergeConflictsInText`, `formatMergeConflictsReport`, `textSimilarity` |
+| **Explain, Lint & Security** | `explainFile`, `lintModel`, `calculateAlwaysOnTokens`, `estimateTokens`, `detectSecrets`, `maskSecrets`, `maskSecretValue`, `detectDangerousCommands` |
+| **Memory** | `addDecision`, `writeHandoff`, `searchMemory`, `buildSessionStartHandoffMessage` |
+| **Install, Hooks & Watch** | `installHarness`, `uninstallHarness`, `isHarnessName`, `resolveDistDir`, `installGitPreCommitHook`, `watchContext`, `runDoctor`, `formatDoctorReport`, `buildMcpSnippets` |
+| **Export & ZIP** | `exportContextZip`, `createZipBuffer`, `readZipBuffer`, `crc32` |
+| **Adapters & Extensions** | `registerAdapter`, `getAdapter`, `listAdapters`, `resolveAdapters`, `findOwningAdapter`, `isKnownBuiltinTarget` |
+| **MCP & CLI** | `startMcpStdioServer`, `handleMcpMessage`, `executeMcpTool`, `runCli` |
+| **Paths, Lock & Globs** | `findContextRoot`, `assertInsideRoot`, `toPosixPath`, `toRepoPath`, `readLock`, `writeLock`, `isSourceNewerThanLock`, `atomicWriteFile`, `sha256`, `matchGlob`, `matchGlobs`, `globsOverlap`, `normalizeGlob`, `parseFrontmatter`, `serializeFrontmatter` |
 
 ---
 
@@ -306,10 +327,10 @@ Exposed over stdio JSON-RPC 2.0 via `node ${PLUGIN_ROOT}/scripts/ctxsync.mjs mcp
 | Script | Description |
 |---|---|
 | `npm run typecheck` | Run strict TypeScript typechecking (`tsc --noEmit`). |
-| `npm run build` | Bundle `dist/index.mjs`, `dist/cli.mjs`, `dist/types/*.d.ts`, and all 6 self-contained harness bundles (`ag-context-sync`, `claude-code-plugin`, `codex-plugin`, `cursor-plugin`, `copilot-bundle`, `windsurf-bundle`). |
-| `npm run build:plugin` | Rebuild all 6 harness plugin bundles in `dist/` (each with bundled `scripts/ctxsync.mjs`). |
-| `npm run build:release` | Full build + create `.tar.gz` release archives and `.sha256` checksums for all 6 harness bundles. |
+| `npm run build` | Bundle `dist/index.mjs`, `dist/cli.mjs`, `dist/types/*.d.ts`, and all 7 self-contained harness bundles (`ag-context-sync`, `claude-code-plugin`, `codex-plugin`, `grok-plugin`, `cursor-plugin`, `copilot-bundle`, `windsurf-bundle`). |
+| `npm run build:plugin` | Rebuild all 7 harness plugin bundles in `dist/` (each with bundled `scripts/ctxsync.mjs`). |
+| `npm run build:release` | Full build + create `.tar.gz` release archives and `.sha256` checksums for all 7 harness bundles. |
 | `npm run validate:plugin` | Run `agy plugin validate --strict ./dist/ag-context-sync`. |
-| `npm test` | Build and execute the full `node --test tests/*.test.mjs` suite (48 tests across 7 suites). |
+| `npm test` | Build and execute the full `node --test tests/*.test.mjs` suite (49 tests across 7 suites). |
 | `npm run lint:code` | Run TypeScript static checks (`tsc --noEmit`). |
 | `npm run check` | Run full local gate: `typecheck` → `test` → `validate:plugin`. |

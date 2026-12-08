@@ -7,6 +7,7 @@ export type HarnessName =
   | "antigravity"
   | "claude"
   | "codex"
+  | "grok"
   | "cursor"
   | "copilot"
   | "windsurf";
@@ -15,6 +16,7 @@ export const ALL_HARNESSES: readonly HarnessName[] = [
   "antigravity",
   "claude",
   "codex",
+  "grok",
   "cursor",
   "copilot",
   "windsurf",
@@ -458,6 +460,85 @@ function installSingleHarness(
       break;
     }
 
+    case "grok": {
+      const src = path.join(distDir, "grok-plugin");
+      const base = scope === "global" ? path.join(homeDir, ".grok") : path.join(repoRoot, ".grok");
+      const pluginDest = path.join(base, "plugins", "ag-context-sync");
+      if (!dryRun) fs.rmSync(pluginDest, { recursive: true, force: true });
+      copyDirRecursive(src, pluginDest, dryRun);
+      installedPaths.push(pluginDest);
+
+      for (const skill of SKILL_NAMES) {
+        const skillDest = path.join(base, "skills", skill);
+        copyDirRecursive(path.join(src, "skills", skill), skillDest, dryRun);
+        installedPaths.push(skillDest);
+      }
+
+      const scriptsDir = path.join(pluginDest, "scripts");
+      const hooksPath = path.join(base, "hooks", "hooks.json");
+      upsertHooksJson(
+        hooksPath,
+        {
+          SessionStart: [
+            {
+              hooks: [
+                {
+                  type: "command",
+                  command: quoteCmd(path.join(scriptsDir, "on-session-start.mjs"), "grok"),
+                  timeout: 5,
+                },
+              ],
+            },
+          ],
+          PreToolUse: [
+            {
+              matcher: "Write|Edit|MultiEdit|write_file|edit_file",
+              hooks: [
+                {
+                  type: "command",
+                  command: quoteCmd(path.join(scriptsDir, "guard-generated.mjs"), "grok"),
+                  timeout: 3,
+                },
+              ],
+            },
+          ],
+          PostToolUse: [
+            {
+              matcher: "Write|Edit|MultiEdit|write_file|edit_file",
+              hooks: [
+                {
+                  type: "command",
+                  command: quoteCmd(path.join(scriptsDir, "on-source-change.mjs"), "grok"),
+                  timeout: 5,
+                },
+              ],
+            },
+          ],
+          Stop: [
+            {
+              hooks: [
+                {
+                  type: "command",
+                  command: quoteCmd(path.join(scriptsDir, "on-stop.mjs"), "grok"),
+                  timeout: 3,
+                },
+              ],
+            },
+          ],
+        },
+        dryRun,
+      );
+      installedPaths.push(hooksPath);
+
+      const tomlPath = path.join(base, "config.toml");
+      upsertCodexToml(tomlPath, path.join(scriptsDir, "ctxsync.mjs"), dryRun);
+      installedPaths.push(tomlPath);
+      notes.push(
+        "Configured Grok Build plugin, skills, hooks/hooks.json, and [mcp_servers.ctx] in config.toml. Verify with `grok inspect`.",
+      );
+      break;
+    }
+
     case "cursor": {
       const src = path.join(distDir, "cursor-plugin");
       const base =
@@ -736,6 +817,19 @@ export function uninstallHarness(opts: InstallOptions): UninstallResult {
         for (const s of SKILL_NAMES) rmIfExists(path.join(skillsBase, s));
         if (removeHooksJson(path.join(base, "hooks.json"), dryRun)) {
           removedPaths.push(`${path.join(base, "hooks.json")} (ctxsync hooks)`);
+        }
+        if (removeCodexToml(path.join(base, "config.toml"), dryRun)) {
+          removedPaths.push(`${path.join(base, "config.toml")} (ctx entry)`);
+        }
+        break;
+      }
+      case "grok": {
+        const base =
+          scope === "global" ? path.join(homeDir, ".grok") : path.join(repoRoot, ".grok");
+        rmIfExists(path.join(base, "plugins", "ag-context-sync"));
+        for (const s of SKILL_NAMES) rmIfExists(path.join(base, "skills", s));
+        if (removeHooksJson(path.join(base, "hooks", "hooks.json"), dryRun)) {
+          removedPaths.push(`${path.join(base, "hooks", "hooks.json")} (ctxsync hooks)`);
         }
         if (removeCodexToml(path.join(base, "config.toml"), dryRun)) {
           removedPaths.push(`${path.join(base, "config.toml")} (ctx entry)`);

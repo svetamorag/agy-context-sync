@@ -24,7 +24,7 @@ function runScript(scriptPath, args, stdinPayload, env = {}) {
 }
 
 describe("Multi-Harness Native Plugin Bundles & Installer", () => {
-  it("builds all 6 native harness bundles in dist/ with manifests, MCP, hooks, skills, and ctxsync.mjs", () => {
+  it("builds all 7 native harness bundles in dist/ with manifests, MCP, hooks, skills, and ctxsync.mjs", () => {
     const expectedFiles = [
       // Antigravity
       "ag-context-sync/plugin.json",
@@ -45,6 +45,13 @@ describe("Multi-Harness Native Plugin Bundles & Installer", () => {
       "codex-plugin/hooks/hooks.json",
       "codex-plugin/scripts/ctxsync.mjs",
       "codex-plugin/skills/remember/SKILL.md",
+      // Grok Build (xAI)
+      "grok-plugin/plugin.json",
+      "grok-plugin/mcp.json",
+      "grok-plugin/config.toml.snippet",
+      "grok-plugin/hooks/hooks.json",
+      "grok-plugin/scripts/ctxsync.mjs",
+      "grok-plugin/skills/handoff/SKILL.md",
       // Cursor
       "cursor-plugin/.cursor-plugin/plugin.json",
       "cursor-plugin/mcp.json",
@@ -192,6 +199,42 @@ describe("Multi-Harness Native Plugin Bundles & Installer", () => {
     }
   });
 
+  it("Grok Build adapter & hooks: renders .grok/GROK.md, .grok/context/, .grok/skills/ and guards generated files", () => {
+    const dir = createTempRepo("ctxsync-grok-adapter-");
+    try {
+      writeFiles(dir, {
+        ".context/context.json": JSON.stringify({
+          targets: ["agents-md", "grok"],
+        }),
+        ".context/AGENTS.md": "# Shared Repo Rules\n\nAlways run npm test.\n",
+        ".context/rules/db.md":
+          '---\nid: db\nactivation: files\nfiles: ["prisma/**"]\n---\n\nUse integer cents for money.\n',
+        ".context/overrides/grok.md": "Prefer `grok inspect` before changing config.\n",
+        ".context/skills/deploy/SKILL.md":
+          "---\nname: deploy\ndescription: Deploy staging\n---\n\nRun deploy script.\n",
+      });
+      syncRepo(dir);
+
+      const grokMd = fs.readFileSync(path.join(dir, ".grok/GROK.md"), "utf8");
+      assert.ok(grokMd.includes(".grok/context/db.md"));
+      assert.ok(grokMd.includes("grok inspect"));
+      assert.ok(fs.existsSync(path.join(dir, ".grok/context/db.md")));
+      assert.ok(fs.existsSync(path.join(dir, ".grok/skills/deploy/SKILL.md")));
+
+      const guardScript = path.join(DIST_DIR, "grok-plugin/scripts/guard-generated.mjs");
+      const denyRes = runScript(guardScript, ["--harness", "grok"], {
+        hook_event_name: "PreToolUse",
+        cwd: dir,
+        tool_name: "Edit",
+        tool_input: { file_path: path.join(dir, ".grok/GROK.md") },
+      });
+      assert.equal(denyRes.status, 0);
+      assert.equal(JSON.parse(denyRes.stdout).hookSpecificOutput.permissionDecision, "deny");
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
   it("ctxsync install & uninstall work across all harnesses while preserving unrelated user configs", () => {
     const repo = createTempRepo("ctxsync-inst-repo-");
     const home = createTempRepo("ctxsync-inst-home-");
@@ -202,6 +245,7 @@ describe("Multi-Harness Native Plugin Bundles & Installer", () => {
           mcpServers: { userCustom: { command: "echo", args: ["hi"] } },
         }),
         ".codex/config.toml": 'model = "o3"\n\n[mcp_servers.existing]\ncommand = "echo"\n',
+        ".grok/config.toml": 'model = "grok-code-fast"\n',
       });
       writeFiles(repo, {
         ".vscode/mcp.json": JSON.stringify({
@@ -218,6 +262,9 @@ describe("Multi-Harness Native Plugin Bundles & Installer", () => {
       assert.ok(fs.existsSync(path.join(home, ".claude/plugins/ag-context-sync/.claude-plugin/plugin.json")));
       assert.ok(fs.existsSync(path.join(home, ".codex/plugins/ag-context-sync/plugin.json")));
       assert.ok(fs.existsSync(path.join(home, ".codex/skills/handoff/SKILL.md")));
+      assert.ok(fs.existsSync(path.join(home, ".grok/plugins/ag-context-sync/plugin.json")));
+      assert.ok(fs.existsSync(path.join(home, ".grok/skills/handoff/SKILL.md")));
+      assert.ok(fs.existsSync(path.join(home, ".grok/hooks/hooks.json")));
       assert.ok(fs.existsSync(path.join(home, ".cursor/plugins/ag-context-sync/.cursor-plugin/plugin.json")));
       assert.ok(fs.existsSync(path.join(repo, ".github/hooks/ctxsync.json")));
       assert.ok(fs.existsSync(path.join(home, ".codeium/windsurf/plugins/ag-context-sync/hooks.json")));
@@ -231,6 +278,10 @@ describe("Multi-Harness Native Plugin Bundles & Installer", () => {
       assert.ok(codexToml.includes('model = "o3"'), "Existing Codex model setting preserved");
       assert.ok(codexToml.includes("[mcp_servers.existing]"), "Existing Codex MCP preserved");
       assert.ok(codexToml.includes("[mcp_servers.ctx]"), "ctx MCP added to Codex config.toml");
+
+      const grokToml = fs.readFileSync(path.join(home, ".grok/config.toml"), "utf8");
+      assert.ok(grokToml.includes('model = "grok-code-fast"'), "Existing Grok model preserved");
+      assert.ok(grokToml.includes("[mcp_servers.ctx]"), "ctx MCP added to Grok config.toml");
 
       const vscodeMcp = JSON.parse(fs.readFileSync(path.join(repo, ".vscode/mcp.json"), "utf8"));
       assert.ok(vscodeMcp.servers.github, "Existing VS Code MCP server preserved");
@@ -249,6 +300,10 @@ describe("Multi-Harness Native Plugin Bundles & Installer", () => {
       assert.ok(!fs.existsSync(path.join(home, ".gemini/config/plugins/ag-context-sync")));
       assert.ok(!fs.existsSync(path.join(home, ".claude/plugins/ag-context-sync")));
       assert.ok(!fs.existsSync(path.join(home, ".codex/plugins/ag-context-sync")));
+      assert.ok(!fs.existsSync(path.join(home, ".grok/plugins/ag-context-sync")));
+      const grokTomlAfter = fs.readFileSync(path.join(home, ".grok/config.toml"), "utf8");
+      assert.ok(grokTomlAfter.includes('model = "grok-code-fast"'));
+      assert.ok(!grokTomlAfter.includes("[mcp_servers.ctx]"));
       assert.ok(!fs.existsSync(path.join(repo, ".github/hooks/ctxsync.json")));
 
       const cursorMcpAfter = JSON.parse(fs.readFileSync(path.join(home, ".cursor/mcp.json"), "utf8"));

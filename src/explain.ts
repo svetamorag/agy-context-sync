@@ -57,7 +57,9 @@ function describeRuleForTarget(
     const degraded =
       target === "codex"
         ? `Codex lacks native glob scoping; exposed as pointer to .codex/context/${rule.id}.md`
-        : undefined;
+        : target === "grok"
+          ? `Grok lacks native glob scoping; exposed as pointer to .grok/context/${rule.id}.md`
+          : undefined;
     return {
       active: true,
       entry: {
@@ -73,7 +75,8 @@ function describeRuleForTarget(
   }
 
   if (rule.activation === "auto") {
-    const isDegraded = target === "claude" || target === "copilot" || target === "codex";
+    const isDegraded =
+      target === "claude" || target === "copilot" || target === "codex" || target === "grok";
     const degraded =
       target === "claude"
         ? `Degraded: pointer in CLAUDE.md -> .claude/context/${rule.id}.md`
@@ -81,7 +84,9 @@ function describeRuleForTarget(
           ? `Degraded: pointer in .github/copilot-instructions.md -> .github/context/${rule.id}.md`
           : target === "codex"
             ? `Degraded: pointer in AGENTS.override.md -> .codex/context/${rule.id}.md`
-            : undefined;
+            : target === "grok"
+              ? `Degraded: pointer in .grok/GROK.md -> .grok/context/${rule.id}.md`
+              : undefined;
     return {
       active: false,
       entry: {
@@ -96,7 +101,8 @@ function describeRuleForTarget(
   }
 
   // manual
-  const isDegraded = target === "claude" || target === "copilot" || target === "codex";
+  const isDegraded =
+    target === "claude" || target === "copilot" || target === "codex" || target === "grok";
   const degraded =
     target === "claude"
       ? `Degraded: stored in .claude/context/${rule.id}.md without auto-trigger`
@@ -104,7 +110,9 @@ function describeRuleForTarget(
         ? `Degraded: stored in .github/context/${rule.id}.md without auto-trigger`
         : target === "codex"
           ? `Degraded: not auto-loaded in Codex`
-          : undefined;
+          : target === "grok"
+            ? `Degraded: not auto-loaded in Grok`
+            : undefined;
   return {
     active: false,
     entry: {

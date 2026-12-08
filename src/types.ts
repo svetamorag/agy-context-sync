@@ -7,7 +7,8 @@ export type BuiltinTarget =
   | "copilot"
   | "agents-md"
   | "windsurf"
-  | "codex";
+  | "codex"
+  | "grok";
 
 export type TargetId = BuiltinTarget | (string & {});
 
@@ -27,6 +28,7 @@ export const ALL_BUILTIN_TARGETS: readonly BuiltinTarget[] = [
   "agents-md",
   "windsurf",
   "codex",
+  "grok",
 ] as const;
 
 export const ACTIVATION_MODES: readonly ActivationMode[] = [

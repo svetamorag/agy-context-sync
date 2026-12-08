@@ -4,6 +4,7 @@ const VALID_HARNESSES = new Set([
   "antigravity",
   "claude",
   "codex",
+  "grok",
   "cursor",
   "copilot",
   "windsurf",
@@ -112,7 +113,7 @@ export function replyGuardAllow(harness) {
   if (harness === "windsurf") {
     process.exit(0);
   }
-  if (harness === "claude" || harness === "codex") {
+  if (harness === "claude" || harness === "codex" || harness === "grok") {
     replyJson({
       hookSpecificOutput: {
         hookEventName: "PreToolUse",
@@ -131,7 +132,7 @@ export function replyGuardDeny(harness, reason) {
     process.stderr.write(`${reason}\n`);
     process.exit(2);
   }
-  if (harness === "claude" || harness === "codex") {
+  if (harness === "claude" || harness === "codex" || harness === "grok") {
     replyJson({
       hookSpecificOutput: {
         hookEventName: "PreToolUse",
@@ -155,7 +156,7 @@ export function replySessionStart(harness, message) {
   if (!message) {
     replyJson({});
   }
-  if (harness === "claude" || harness === "codex") {
+  if (harness === "claude" || harness === "codex" || harness === "grok") {
     replyJson({
       hookSpecificOutput: {
         hookEventName: "SessionStart",
@@ -184,6 +185,7 @@ export function replyStopReminder(harness, reason) {
   if (
     harness === "claude" ||
     harness === "codex" ||
+    harness === "grok" ||
     harness === "cursor" ||
     harness === "copilot"
   ) {

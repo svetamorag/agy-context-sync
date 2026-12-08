@@ -22,7 +22,8 @@
           "copilot",
           "agents-md",
           "windsurf",
-          "codex"
+          "codex",
+          "grok"
         ]
       },
       "uniqueItems": true,
@@ -105,7 +106,8 @@
               "copilot",
               "agents-md",
               "windsurf",
-              "codex"
+              "codex",
+              "grok"
             ]
           },
           "uniqueItems": true,

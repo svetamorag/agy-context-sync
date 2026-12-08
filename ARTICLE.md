@@ -1,8 +1,8 @@
 # One `.context/`, every harness
 
-Four engineers work on the same repository. One lives in Antigravity. One prefers Claude Code. One runs OpenAI Codex from the terminal, and the fourth stays inside VS Code with GitHub Copilot—with Cursor open on a second monitor for quick refactors.
+Five engineers work on the same repository. One lives in Antigravity. One prefers Claude Code. One runs OpenAI Codex from the terminal, another works in xAI's Grok Build (`grok` CLI), and the fifth stays inside VS Code with GitHub Copilot—with Cursor open on a second monitor for quick refactors.
 
-None of them is going to switch tools because someone asked nicely in Slack. And for the first few weeks, nobody has to. Each engineer writes down the repo's conventions where their own tool looks for them: `AGENTS.md`, `CLAUDE.md`, `.cursor/rules/*.mdc`, `.github/copilot-instructions.md`, `.agents/rules/*.md`.
+None of them is going to switch tools because someone asked nicely in Slack. And for the first few weeks, nobody has to. Each engineer writes down the repo's conventions where their own tool looks for them: `AGENTS.md`, `CLAUDE.md`, `.grok/GROK.md`, `.cursor/rules/*.mdc`, `.github/copilot-instructions.md`, `.agents/rules/*.md`.
 
 Then a rule changes. The team switches its test command, or stops using floats for money, or changes how database migrations get reviewed. One engineer updates the file their harness reads and merges the PR. The other three files do not move.
 
@@ -15,6 +15,7 @@ Every harness reads project instructions from its own path, with its own frontma
 | Harness | Primary instruction files | Cross-tool behavior |
 | :--- | :--- | :--- |
 | **Codex (OpenAI)** | `AGENTS.md` (root + subdirectories), `AGENTS.override.md` | Merges hierarchy from home/root down to working directory within a byte budget; `AGENTS.override.md` holds local overrides. |
+| **Grok Build (xAI)** | `AGENTS.md`, `.grok/GROK.md`, `.grok/skills/` | Reads `AGENTS.md` recursively and also picks up `CLAUDE.md` / `.claude/rules/` for compatibility; `.grok/config.toml` and `.grok/hooks/` hold MCP and lifecycle hooks. |
 | **Claude Code** | `CLAUDE.md`, `.claude/rules/`, `CLAUDE.local.md` | Supports `@path` imports. Falls back to `AGENTS.md` only when no `CLAUDE.md` (or `CLAUDE.local.md`) exists. |
 | **GitHub Copilot** | `AGENTS.md`, `.github/copilot-instructions.md`, `.github/instructions/*.instructions.md` | Supports repo-wide instructions plus glob-scoped `applyTo` files. |
 | **Google Antigravity** | `AGENTS.md`, `GEMINI.md`, `.agents/rules/*.md` | Walks from the workspace up to the repo root; supports `trigger` modes (`always_on`, `model_decision`, `glob`, `manual`). |
@@ -46,11 +47,9 @@ The compiler is pure Node.js, offline, and has no LLM inside it. Running `ctxsyn
 
 Personal preferences stay out of the repo entirely—in `~/.claude/CLAUDE.md`, `AGENTS.override.md`, `CLAUDE.local.md`, or an explicit personal profile (`ctxsync sync --global --yes`).
 
-## Getting a team started (no `/handoff` required)
+## Getting a team started
 
-One common misconception is that teammates only see `.context/` after someone runs `/handoff`. That command only updates `.context/memory/handoff.md` with a short summary of the current session.
-
-Putting `.context/` into the repository is a one-time setup done by one engineer:
+Putting `.context/` into a repository is a one-time setup done by one engineer:
 
 ```bash
 git pull
@@ -75,7 +74,7 @@ You do **not** have to install the plugin for every project. You have two choice
 
 1. **Install once globally on your machine (recommended):**
    ```bash
-   ctxsync install antigravity   # or claude, codex, cursor, windsurf, or all
+   ctxsync install antigravity   # or claude, codex, grok, cursor, windsurf, or all
    ```
    Installed once, it activates automatically in every repository that has a `.context/` folder and stays silent everywhere else.
 
@@ -83,13 +82,13 @@ You do **not** have to install the plugin for every project. You have two choice
    ```bash
    ctxsync install all --project
    ```
-   This writes the repo-local plugin, hooks, MCP config, and skills for Antigravity (`.agents/plugins/`), Claude Code (`.mcp.json`, `.claude/`), Codex (`.codex/`), Cursor (`.cursor/`), Copilot (`.vscode/mcp.json`, `.github/`), and Windsurf (`.windsurf/`) straight into the repo. Anyone who clones the repository gets the full workflow immediately.
+   This writes the repo-local plugin, hooks, MCP config, and skills for Antigravity (`.agents/plugins/`), Claude Code (`.mcp.json`, `.claude/`), Codex (`.codex/`), Grok Build (`.grok/`), Cursor (`.cursor/`), Copilot (`.vscode/mcp.json`, `.github/`), and Windsurf (`.windsurf/`) straight into the repo. Anyone who clones the repository gets the full workflow immediately.
 
 ## What if your teammates never install the plugin?
 
 Nothing breaks. This works even if **you are the only person on the team** who installs it.
 
-Because `ctxsync sync` commits each harness's native files to git, teammates without the plugin—and even without Node.js—still receive every rule, skill, and handoff on `git pull`. Claude Code reads `CLAUDE.md` and `.claude/rules/`; Codex reads `AGENTS.md` and `.agents/skills/`; Cursor reads `.cursor/rules/`; Copilot reads `.github/`.
+Because `ctxsync sync` commits each harness's native files to git, teammates without the plugin—and even without Node.js—still receive every rule, skill, and handoff on `git pull`. Claude Code reads `CLAUDE.md` and `.claude/rules/`; Codex reads `AGENTS.md` and `.agents/skills/`; Grok Build reads `AGENTS.md`, `.grok/GROK.md`, and `.grok/skills/`; Cursor reads `.cursor/rules/`; Copilot reads `.github/`.
 
 The only things teammates without the plugin miss are the live conveniences: slash commands, automatic re-syncing on save, and the `PreToolUse` hook that stops an agent from editing a generated file directly.
 

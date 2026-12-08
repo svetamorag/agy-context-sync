@@ -5,6 +5,7 @@ import { claudeAdapter } from "./claude.js";
 import { codexAdapter } from "./codex.js";
 import { copilotAdapter } from "./copilot.js";
 import { cursorAdapter } from "./cursor.js";
+import { grokAdapter } from "./grok.js";
 import { windsurfAdapter } from "./windsurf.js";
 
 const registry = new Map<string, Adapter>([
@@ -15,6 +16,7 @@ const registry = new Map<string, Adapter>([
   [agentsMdAdapter.id, agentsMdAdapter],
   [windsurfAdapter.id, windsurfAdapter],
   [codexAdapter.id, codexAdapter],
+  [grokAdapter.id, grokAdapter],
 ]);
 
 /**
@@ -63,4 +65,5 @@ export {
   agentsMdAdapter,
   windsurfAdapter,
   codexAdapter,
+  grokAdapter,
 };

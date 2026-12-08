@@ -30,6 +30,7 @@
     "dist/ag-context-sync",
     "dist/claude-code-plugin",
     "dist/codex-plugin",
+    "dist/grok-plugin",
     "dist/cursor-plugin",
     "dist/copilot-bundle",
     "dist/windsurf-bundle",
@@ -44,8 +45,9 @@
     "build:release": "node scripts/build.mjs --archive",
     "validate:plugin": "agy plugin validate --strict ./dist/ag-context-sync",
     "test": "npm run build && node --test tests/*.test.mjs",
+    "verify:e2e": "node scripts/verify-e2e.mjs",
     "lint:code": "tsc --noEmit",
-    "check": "npm run typecheck && npm test && npm run validate:plugin"
+    "check": "npm run typecheck && npm test && npm run verify:e2e && npm run validate:plugin"
   },
   "keywords": [
     "antigravity",

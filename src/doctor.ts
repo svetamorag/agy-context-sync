@@ -70,6 +70,13 @@ function detectAllHarnessStatus(repoRoot: string): Record<string, string> {
       ],
       "ctxsync install codex",
     ),
+    grok: check(
+      [
+        path.join(home, ".grok", "plugins", "ag-context-sync", "plugin.json"),
+        path.join(repoRoot, ".grok", "plugins", "ag-context-sync", "plugin.json"),
+      ],
+      "ctxsync install grok",
+    ),
     cursor: check(
       [
         path.join(home, ".cursor", "plugins", "ag-context-sync", ".cursor-plugin", "plugin.json"),
@@ -131,6 +138,11 @@ export function buildMcpSnippets(): Record<string, string> {
       2,
     ),
     "OpenAI Codex CLI (~/.codex/config.toml)": [
+      "[mcp_servers.ctx]",
+      'command = "npx"',
+      'args = ["-y", "ctxsync@1", "mcp"]',
+    ].join("\n"),
+    "xAI Grok Build (~/.grok/config.toml)": [
       "[mcp_servers.ctx]",
       'command = "npx"',
       'args = ["-y", "ctxsync@1", "mcp"]',

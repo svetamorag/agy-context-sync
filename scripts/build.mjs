@@ -258,6 +258,100 @@ function buildCodexPlugin(pkg, bundledCtxSyncPath) {
   return out;
 }
 
+function buildGrokPlugin(pkg, bundledCtxSyncPath) {
+  const out = path.join(DIST, "grok-plugin");
+  fs.rmSync(out, { recursive: true, force: true });
+
+  writeJson(path.join(out, "plugin.json"), {
+    name: "ag-context-sync",
+    displayName: "Context Sync",
+    version: pkg.version,
+    description:
+      "One source (.context/) for rules, skills, and project memory synced to Grok Build, Antigravity, Claude Code, Codex, Cursor, Copilot, and Windsurf.",
+    skills: "skills",
+    mcpServers: "mcp.json",
+    hooks: "hooks/hooks.json",
+  });
+
+  writeJson(path.join(out, "mcp.json"), {
+    mcpServers: {
+      ctx: {
+        command: "node",
+        args: ["./scripts/ctxsync.mjs", "mcp"],
+      },
+    },
+  });
+
+  writeText(
+    path.join(out, "config.toml.snippet"),
+    [
+      "# Add to ~/.grok/config.toml or .grok/config.toml (or run `ctxsync install grok`)",
+      "[mcp_servers.ctx]",
+      'command = "node"',
+      'args = ["~/.grok/plugins/ag-context-sync/scripts/ctxsync.mjs", "mcp"]',
+    ].join("\n"),
+  );
+
+  writeJson(path.join(out, "hooks", "hooks.json"), {
+    hooks: {
+      SessionStart: [
+        {
+          hooks: [
+            {
+              type: "command",
+              command: "node ./scripts/on-session-start.mjs --harness grok",
+              timeout: 5,
+            },
+          ],
+        },
+      ],
+      PreToolUse: [
+        {
+          matcher: "Write|Edit|MultiEdit|write_file|edit_file",
+          hooks: [
+            {
+              type: "command",
+              command: "node ./scripts/guard-generated.mjs --harness grok",
+              timeout: 3,
+            },
+          ],
+        },
+      ],
+      PostToolUse: [
+        {
+          matcher: "Write|Edit|MultiEdit|write_file|edit_file",
+          hooks: [
+            {
+              type: "command",
+              command: "node ./scripts/on-source-change.mjs --harness grok",
+              timeout: 5,
+            },
+          ],
+        },
+      ],
+      Stop: [
+        {
+          hooks: [
+            {
+              type: "command",
+              command: "node ./scripts/on-stop.mjs --harness grok",
+              timeout: 3,
+            },
+          ],
+        },
+      ],
+    },
+  });
+
+  copyRecursive(path.join(PLUGIN_SRC, "skills"), path.join(out, "skills"));
+  copyScripts(path.join(out, "scripts"), bundledCtxSyncPath);
+  writeText(
+    path.join(out, "README.md"),
+    `# Context Sync — xAI Grok Build Plugin\n\nInstall automatically via \`ctxsync install grok\` (global \`~/.grok/\`) or \`ctxsync install grok --project\` (\`.grok/\`).\n`,
+  );
+  return out;
+}
+
 function buildCursorPlugin(pkg, bundledCtxSyncPath, skills, memoryRuleBody) {
   const out = path.join(DIST, "cursor-plugin");
   fs.rmSync(out, { recursive: true, force: true });
@@ -491,6 +585,7 @@ async function build() {
     PLUGIN_DIST,
     buildClaudeCodePlugin(pkg, bundledCtxSyncPath),
     buildCodexPlugin(pkg, bundledCtxSyncPath),
+    buildGrokPlugin(pkg, bundledCtxSyncPath),
     buildCursorPlugin(pkg, bundledCtxSyncPath, skills, memoryRuleBody),
     buildCopilotBundle(bundledCtxSyncPath, skills, memoryRuleBody),
     buildWindsurfBundle(bundledCtxSyncPath, skills, memoryRuleBody),

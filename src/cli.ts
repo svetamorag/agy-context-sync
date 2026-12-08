@@ -53,7 +53,7 @@ Commands:
   hook install                       Install \`ctxsync sync --check\` into .git/hooks/pre-commit
   install <harness|all> [--global|--project] [--dry-run]
                                      Install native plugin/hooks/MCP/skills for a harness
-                                     (antigravity, claude, codex, cursor, copilot, windsurf, all)
+                                     (antigravity, claude, codex, grok, cursor, copilot, windsurf, all)
   uninstall <harness|all> [--global|--project] [--dry-run]
                                      Remove ctxsync plugin/hooks/MCP/skills for a harness
   mcp                                Run the MCP server over stdio
