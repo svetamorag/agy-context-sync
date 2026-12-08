@@ -24,6 +24,9 @@ jobs:
       - run: npm run typecheck
       - run: npm run build
       - run: node --test tests/*.test.mjs
+      - name: Run 7-harness config-driven E2E verification
+        if: runner.os != 'Windows'
+        run: npm run verify:e2e
 
   release:
     if: startsWith(github.ref, 'refs/tags/v')
@@ -42,14 +45,18 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm run build:release
-      - name: Upload GitHub Release assets (plugin archive + SHA-256)
+      - name: Upload GitHub Release assets (all 7 harness archives + SHA-256)
         uses: softprops/action-gh-release@v2
         with:
           files: |
-            dist/ag-context-sync-v*.tar.gz
-            dist/ag-context-sync-v*.tar.gz.sha256
+            dist/*-v*.tar.gz
+            dist/*-v*.tar.gz.sha256
       - name: Publish npm package with provenance
-        if: ${{ secrets.NPM_TOKEN != '' }}
-        run: npm publish --provenance --access public
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          if [ -n "${NODE_AUTH_TOKEN:-}" ]; then
+            npm publish --provenance --access public
+          else
+            echo "NPM_TOKEN secret is not set; skipping npm publish."
+          fi

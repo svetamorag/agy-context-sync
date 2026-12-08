@@ -1,7 +1,7 @@
 {
   "name": "ctxsync",
   "version": "1.0.0",
-  "description": "AG Context Sync — one source (.context/) for rules, skills, and project memory synced to Antigravity, Cursor, Claude Code, GitHub Copilot, and AGENTS.md. Local, deterministic, zero telemetry.",
+  "description": "Context Sync (ctxsync) — one source (.context/) for AI coding rules, skills, and project memory synced to Antigravity, Claude Code, Codex, Grok Build, Cursor, GitHub Copilot, and Windsurf. Local, deterministic, zero telemetry.",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -51,15 +51,23 @@
   },
   "keywords": [
     "antigravity",
+    "claude-code",
+    "codex",
+    "grok",
+    "cursor",
+    "cursor-rules",
+    "copilot",
+    "github-copilot",
+    "windsurf",
+    "agents-md",
     "rules",
     "skills",
-    "agents-md",
-    "cursor",
-    "claude-code",
-    "copilot",
     "memory",
     "handoff",
-    "mcp"
+    "mcp",
+    "mcp-server",
+    "context-engineering",
+    "ai-coding"
   ],
   "devDependencies": {
     "@types/node": "^22.10.0",

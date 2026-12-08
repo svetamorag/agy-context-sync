@@ -1,0 +1,5 @@
+# Protect repository rules, plugin manifests, and CI workflows
+/.context/ @svetamorag
+/plugin/ @svetamorag
+/.github/ @svetamorag
+/src/ @svetamorag
