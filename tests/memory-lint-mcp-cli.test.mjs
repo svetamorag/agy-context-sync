@@ -287,7 +287,7 @@ describe("Memory, Lint, Security, MCP, CLI & Plugin Strict Validation", () => {
       assert.equal(responses.length, 12); // 12 requests (notification produces no response)
 
       const byId = new Map(responses.map((r) => [r.id, r]));
-      assert.equal(byId.get(1).result.serverInfo.name, "ag-context-sync");
+      assert.equal(byId.get(1).result.serverInfo.name, "code-agents-context-sync");
 
       const toolNames = byId.get(2).result.tools.map((t) => t.name);
       assert.deepEqual(toolNames, [
@@ -577,7 +577,7 @@ describe("Memory, Lint, Security, MCP, CLI & Plugin Strict Validation", () => {
     );
     assert.equal(res.status, 0, `agy plugin validate failed: ${res.stdout}\n${res.stderr}`);
     const report = JSON.parse(res.stdout);
-    assert.equal(report.name, "ag-context-sync");
+    assert.equal(report.name, "code-agents-context-sync");
     assert.deepEqual(report.findings, []);
     assert.equal(report.components.skills, 4);
     assert.equal(report.components.rules, 1);

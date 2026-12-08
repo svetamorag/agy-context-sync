@@ -1,11 +1,11 @@
 {
   "name": "ctxsync",
   "version": "1.0.0",
-  "description": "Context Sync (ctxsync) — one source (.context/) for AI coding rules, skills, and project memory synced to Antigravity, Claude Code, Codex, Grok Build, Cursor, GitHub Copilot, and Windsurf. Local, deterministic, zero telemetry.",
+  "description": "Code Agents Context Sync (ctxsync) — one source (.context/) for AI coding rules, skills, and project memory synced to Antigravity, Claude Code, Codex, Grok Build, Cursor, GitHub Copilot, and Windsurf. Local, deterministic, zero telemetry.",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/svetamorag/agy-context-sync.git"
+    "url": "https://github.com/svetamorag/code-agents-context-sync.git"
   },
   "type": "module",
   "engines": {
@@ -27,7 +27,7 @@
     "dist/cli.mjs",
     "dist/index.mjs",
     "dist/types",
-    "dist/ag-context-sync",
+    "dist/code-agents-context-sync",
     "dist/claude-code-plugin",
     "dist/codex-plugin",
     "dist/grok-plugin",
@@ -43,7 +43,7 @@
     "build": "node scripts/build.mjs",
     "build:plugin": "node scripts/build.mjs --plugin-only",
     "build:release": "node scripts/build.mjs --archive",
-    "validate:plugin": "agy plugin validate --strict ./dist/ag-context-sync",
+    "validate:plugin": "agy plugin validate --strict ./dist/code-agents-context-sync",
     "test": "npm run build && node --test tests/*.test.mjs",
     "verify:e2e": "node scripts/verify-e2e.mjs",
     "lint:code": "tsc --noEmit",

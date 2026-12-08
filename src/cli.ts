@@ -35,7 +35,7 @@ import { watchContext } from "./watch.js";
 
 export const CLI_VERSION = "1.0.0";
 
-const HELP_TEXT = `ctxsync v${CLI_VERSION} — AG Context Sync (Antigravity, Cursor, Claude Code, Copilot, AGENTS.md)
+const HELP_TEXT = `ctxsync v${CLI_VERSION} — Code Agents Context Sync (Antigravity, Cursor, Claude Code, Copilot, AGENTS.md)
 
 Usage:
   ctxsync <command> [options]
@@ -514,7 +514,7 @@ export async function runCli(argv: string[]): Promise<number> {
           const prefix = res.dryRun ? "[dry-run] Would install" : "Installed";
           for (const action of res.actions) {
             process.stdout.write(
-              `${prefix} Context Sync for ${action.harness} (${action.scope}):\n`,
+              `${prefix} Code Agents Context Sync for ${action.harness} (${action.scope}):\n`,
             );
             for (const p of action.installedPaths) {
               process.stdout.write(`  + ${p}\n`);
@@ -591,7 +591,7 @@ export async function runCli(argv: string[]): Promise<number> {
           process.stdout.write(`  cleaned  ${f}\n`);
         }
         process.stdout.write(
-          `\nAll generated files remain as normal editable files. To disable the Antigravity plugin:\n  agy plugin disable ag-context-sync\n`,
+          `\nAll generated files remain as normal editable files. To disable the Antigravity plugin:\n  agy plugin disable code-agents-context-sync\n`,
         );
         return 0;
       }

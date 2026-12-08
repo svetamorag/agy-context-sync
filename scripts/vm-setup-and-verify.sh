@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Setup & verify AG Context Sync across all harnesses on a fresh Ubuntu VM
+# Setup & verify Code Agents Context Sync across all harnesses on a fresh Ubuntu VM
 # Usage on ctxsync-test-vm:
-#   curl -fsSL https://raw.githubusercontent.com/svetamorag/agy-context-sync/main/scripts/vm-setup-and-verify.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/svetamorag/code-agents-context-sync/main/scripts/vm-setup-and-verify.sh | bash
 
-REPO_URL="https://github.com/svetamorag/agy-context-sync.git"
-WORK_DIR="$HOME/agy-context-sync"
+REPO_URL="https://github.com/svetamorag/code-agents-context-sync.git"
+WORK_DIR="$HOME/code-agents-context-sync"
 
 echo "==> [1/6] Ensuring Node.js 22 and git are installed..."
 if ! command -v node >/dev/null 2>&1 || [ "$(node -v | cut -d. -f1 | tr -d v)" -lt 20 ]; then
@@ -38,7 +38,7 @@ sudo npm install -g @anthropic-ai/claude-code @openai/codex || true
 command -v claude >/dev/null 2>&1 && echo "    claude: $(claude --version)" || echo "    claude: not installed"
 command -v codex >/dev/null 2>&1 && echo "    codex:  $(codex --version)" || echo "    codex:  not installed"
 
-echo "==> [6/6] Installing Context Sync for all harnesses into $HOME and a demo repo..."
+echo "==> [6/6] Installing Code Agents Context Sync for all harnesses into $HOME and a demo repo..."
 DEMO_REPO="$HOME/ctxsync-demo-repo"
 rm -rf "$DEMO_REPO"
 mkdir -p "$DEMO_REPO"
@@ -51,5 +51,5 @@ node "$WORK_DIR/dist/cli.mjs" doctor --cwd "$DEMO_REPO"
 echo ""
 echo "==> VM verification complete!"
 echo "    Demo repo ready at: $DEMO_REPO"
-echo "    Test Claude Code interactively: cd $DEMO_REPO && claude --plugin-dir ~/.claude/plugins/ag-context-sync"
+echo "    Test Claude Code interactively: cd $DEMO_REPO && claude --plugin-dir ~/.claude/plugins/code-agents-context-sync"
 echo "    Test Codex interactively:       cd $DEMO_REPO && codex"

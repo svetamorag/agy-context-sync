@@ -1,6 +1,6 @@
-# Context Sync (`ctxsync`)
+# Code Agents Context Sync (`ctxsync`)
 
-[![CI & Release](https://github.com/svetamorag/agy-context-sync/actions/workflows/ci.yml/badge.svg)](https://github.com/svetamorag/agy-context-sync/actions/workflows/ci.yml)
+[![CI & Release](https://github.com/svetamorag/code-agents-context-sync/actions/workflows/ci.yml/badge.svg)](https://github.com/svetamorag/code-agents-context-sync/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 [![Node >= 20](https://img.shields.io/badge/node-%3E%3D20-brightgreen.svg)](https://nodejs.org)
 
@@ -47,8 +47,8 @@ Requires **Node.js `>= 20`**.
 ### 1. Clone, build, and link `ctxsync`
 
 ```bash
-git clone https://github.com/svetamorag/agy-context-sync.git
-cd agy-context-sync
+git clone https://github.com/svetamorag/code-agents-context-sync.git
+cd code-agents-context-sync
 npm ci && npm run build && npm link
 ```
 
@@ -68,8 +68,8 @@ Commit `.context/` and the generated files together. Even teammates who **never 
 ### 3. Install the native plugin for your harness (optional, once per machine)
 
 ```bash
-ctxsync install antigravity   # ~/.gemini/config/plugins/ag-context-sync/
-ctxsync install claude        # ~/.claude/plugins/ag-context-sync/ (passes `claude plugin validate --profile directory`)
+ctxsync install antigravity   # ~/.gemini/config/plugins/code-agents-context-sync/
+ctxsync install claude        # ~/.claude/plugins/code-agents-context-sync/ (passes `claude plugin validate --profile directory`)
 ctxsync install codex         # ~/.codex/plugins/ + skills/ + hooks.json + config.toml
 ctxsync install grok          # ~/.grok/plugins/ + skills/ + hooks/hooks.json + config.toml
 ctxsync install cursor        # ~/.cursor/plugins/ + mcp.json + hooks.json + skills/ + commands/
@@ -88,7 +88,7 @@ Install once globally and it activates in every repo with `.context/` (silent ev
 | **Symlinks** | Yes *(breaks on Windows)* | No | No | No | No |
 | **`AGENTS.md` + `@AGENTS.md`** | Yes | No | No | No | No |
 | **Simple rule copiers** *(e.g. Ruler, rulesync)* | Yes | Partial | No | No | No |
-| **Context Sync (`ctxsync`)** | **Yes (idiomatic per tool)** | **Yes (7 harnesses)** | **Yes (SHA-256 lock + `adopt`)** | **Yes (fail-open hooks)** | **Yes (`ctx` MCP + `/remember` + `/handoff`)** |
+| **Code Agents Context Sync (`ctxsync`)** | **Yes (idiomatic per tool)** | **Yes (7 harnesses)** | **Yes (SHA-256 lock + `adopt`)** | **Yes (fail-open hooks)** | **Yes (`ctx` MCP + `/remember` + `/handoff`)** |
 
 - **No silent overwrites:** A SHA-256 `.sync-lock.json` distinguishes untouched generated files from manual teammate edits (`conflict`) and pre-existing unmanaged files (`foreign`). If a teammate edits `.cursor/rules/api.mdc` directly in a PR, run `ctxsync adopt .cursor/rules/api.mdc` to pull it back into `.context/` and re-sync every other harness.
 - **No LLM in the compiler:** Pure deterministic Node.js (`<= 300ms` for 50 rules, byte-identical LF output across macOS/Linux/Windows) so `ctxsync sync --check` is reliable in CI and `.git/hooks/pre-commit`.
@@ -100,7 +100,7 @@ Install once globally and it activates in every repo with `.context/` (silent ev
 
 | Harness | Synced Files | Plugin Bundle (`dist/`) |
 |---|---|---|
-| **Antigravity** | `AGENTS.md`, `.agents/rules/*.md`, `.agents/skills/` | `dist/ag-context-sync/` (`agy plugin validate --strict` ✔) |
+| **Antigravity** | `AGENTS.md`, `.agents/rules/*.md`, `.agents/skills/` | `dist/code-agents-context-sync/` (`agy plugin validate --strict` ✔) |
 | **Claude Code** | `CLAUDE.md` (`@AGENTS.md`), `.claude/rules/`, `.claude/skills/` | `dist/claude-code-plugin/` (`claude plugin validate --profile directory` ✔) |
 | **OpenAI Codex CLI** | `AGENTS.md`, `AGENTS.override.md`, `.codex/context/` *(opt-in)* | `dist/codex-plugin/` (`codex mcp list` ✔) |
 | **xAI Grok Build** | `AGENTS.md`, `.grok/GROK.md`, `.grok/context/`, `.grok/skills/` *(opt-in)* | `dist/grok-plugin/` |

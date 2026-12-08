@@ -9,7 +9,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
 const DIST = path.join(ROOT, "dist");
 const PLUGIN_SRC = path.join(ROOT, "plugin");
-const PLUGIN_DIST = path.join(DIST, "ag-context-sync");
+const PLUGIN_DIST = path.join(DIST, "code-agents-context-sync");
 
 const args = new Set(process.argv.slice(2));
 const pluginOnly = args.has("--plugin-only");
@@ -47,7 +47,7 @@ function readSkillEntries() {
     if (!fs.existsSync(skillMd)) continue;
     const raw = fs.readFileSync(skillMd, "utf8");
     const match = raw.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
-    let description = `Run /${name} via Context Sync`;
+    let description = `Run /${name} via Code Agents Context Sync`;
     let body = raw;
     if (match) {
       const descLine = match[1].split("\n").find((l) => l.startsWith("description:"));
@@ -80,13 +80,13 @@ function buildClaudeCodePlugin(pkg, bundledCtxSyncPath) {
   fs.rmSync(out, { recursive: true, force: true });
 
   writeJson(path.join(out, ".claude-plugin", "plugin.json"), {
-    name: "ag-context-sync",
-    displayName: "Context Sync",
+    name: "code-agents-context-sync",
+    displayName: "Code Agents Context Sync",
     version: pkg.version,
     description:
       "One source (.context/) for rules, skills, and project memory synced to Claude Code, Antigravity, Cursor, Codex, Grok Build, Copilot, and Windsurf.",
     author: { name: "Sveta Morag", url: "https://github.com/svetamorag" },
-    repository: "https://github.com/svetamorag/agy-context-sync",
+    repository: "https://github.com/svetamorag/code-agents-context-sync",
     license: "MIT",
     mcpServers: "./.mcp.json",
     hooks: "./hooks/hooks.json",
@@ -161,7 +161,7 @@ function buildClaudeCodePlugin(pkg, bundledCtxSyncPath) {
   copyScripts(path.join(out, "scripts"), bundledCtxSyncPath);
   writeText(
     path.join(out, "README.md"),
-    `# Context Sync — Claude Code Plugin
+    `# Code Agents Context Sync — Claude Code Plugin
 
 Keep one plain-Markdown source of truth (\`.context/\`) for repository coding rules, Agent Skills, and project memory, and compile it deterministically into \`CLAUDE.md\`, \`.claude/rules/\`, \`AGENTS.md\`, \`.agents/\`, \`.cursor/rules/\`, \`.grok/\`, and \`.github/\` without drift.
 
@@ -176,7 +176,7 @@ Keep one plain-Markdown source of truth (\`.context/\`) for repository coding ru
 Requires Node.js >= 20 on \`PATH\`. Load directly with:
 
 \`\`\`bash
-claude --plugin-dir ~/.claude/plugins/ag-context-sync
+claude --plugin-dir ~/.claude/plugins/code-agents-context-sync
 \`\`\`
 
 Or install automatically via \`npx ctxsync install claude\` (global) or \`npx ctxsync install claude --project\` (repo-local).
@@ -190,8 +190,8 @@ function buildCodexPlugin(pkg, bundledCtxSyncPath) {
   fs.rmSync(out, { recursive: true, force: true });
 
   writeJson(path.join(out, "plugin.json"), {
-    name: "ag-context-sync",
-    displayName: "Context Sync",
+    name: "code-agents-context-sync",
+    displayName: "Code Agents Context Sync",
     version: pkg.version,
     description:
       "One source (.context/) for rules, skills, and project memory synced to Codex, Antigravity, Claude Code, Cursor, Copilot, and Windsurf.",
@@ -218,7 +218,7 @@ function buildCodexPlugin(pkg, bundledCtxSyncPath) {
       "",
       "[mcp_servers.ctx]",
       'command = "node"',
-      'args = ["~/.codex/plugins/ag-context-sync/scripts/ctxsync.mjs", "mcp"]',
+      'args = ["~/.codex/plugins/code-agents-context-sync/scripts/ctxsync.mjs", "mcp"]',
     ].join("\n"),
   );
 
@@ -277,7 +277,7 @@ function buildCodexPlugin(pkg, bundledCtxSyncPath) {
   copyScripts(path.join(out, "scripts"), bundledCtxSyncPath);
   writeText(
     path.join(out, "README.md"),
-    `# Context Sync — OpenAI Codex CLI Plugin\n\nInstall automatically via \`ctxsync install codex\` (global \`~/.codex/\`) or \`ctxsync install codex --project\`.\n`,
+    `# Code Agents Context Sync — OpenAI Codex CLI Plugin\n\nInstall automatically via \`ctxsync install codex\` (global \`~/.codex/\`) or \`ctxsync install codex --project\`.\n`,
   );
   return out;
 }
@@ -287,8 +287,8 @@ function buildGrokPlugin(pkg, bundledCtxSyncPath) {
   fs.rmSync(out, { recursive: true, force: true });
 
   writeJson(path.join(out, "plugin.json"), {
-    name: "ag-context-sync",
-    displayName: "Context Sync",
+    name: "code-agents-context-sync",
+    displayName: "Code Agents Context Sync",
     version: pkg.version,
     description:
       "One source (.context/) for rules, skills, and project memory synced to Grok Build, Antigravity, Claude Code, Codex, Cursor, Copilot, and Windsurf.",
@@ -312,7 +312,7 @@ function buildGrokPlugin(pkg, bundledCtxSyncPath) {
       "# Add to ~/.grok/config.toml or .grok/config.toml (or run `ctxsync install grok`)",
       "[mcp_servers.ctx]",
       'command = "node"',
-      'args = ["~/.grok/plugins/ag-context-sync/scripts/ctxsync.mjs", "mcp"]',
+      'args = ["~/.grok/plugins/code-agents-context-sync/scripts/ctxsync.mjs", "mcp"]',
     ].join("\n"),
   );
 
@@ -371,7 +371,7 @@ function buildGrokPlugin(pkg, bundledCtxSyncPath) {
   copyScripts(path.join(out, "scripts"), bundledCtxSyncPath);
   writeText(
     path.join(out, "README.md"),
-    `# Context Sync — xAI Grok Build Plugin\n\nInstall automatically via \`ctxsync install grok\` (global \`~/.grok/\`) or \`ctxsync install grok --project\` (\`.grok/\`).\n`,
+    `# Code Agents Context Sync — xAI Grok Build Plugin\n\nInstall automatically via \`ctxsync install grok\` (global \`~/.grok/\`) or \`ctxsync install grok --project\` (\`.grok/\`).\n`,
   );
   return out;
 }
@@ -381,8 +381,8 @@ function buildCursorPlugin(pkg, bundledCtxSyncPath, skills, memoryRuleBody) {
   fs.rmSync(out, { recursive: true, force: true });
 
   writeJson(path.join(out, ".cursor-plugin", "plugin.json"), {
-    name: "ag-context-sync",
-    displayName: "Context Sync",
+    name: "code-agents-context-sync",
+    displayName: "Code Agents Context Sync",
     version: pkg.version,
     description:
       "One source (.context/) for rules, skills, and project memory synced to Cursor, Antigravity, Claude Code, Codex, Copilot, and Windsurf.",
@@ -426,7 +426,7 @@ function buildCursorPlugin(pkg, bundledCtxSyncPath, skills, memoryRuleBody) {
   copyScripts(path.join(out, "scripts"), bundledCtxSyncPath);
   writeText(
     path.join(out, "README.md"),
-    `# Context Sync — Cursor Plugin\n\nInstall automatically via \`ctxsync install cursor\` (global \`~/.cursor/\`) or \`ctxsync install cursor --project\`.\n`,
+    `# Code Agents Context Sync — Cursor Plugin\n\nInstall automatically via \`ctxsync install cursor\` (global \`~/.cursor/\`) or \`ctxsync install cursor --project\`.\n`,
   );
   return out;
 }
@@ -487,7 +487,7 @@ function buildCopilotBundle(bundledCtxSyncPath, skills, memoryRuleBody) {
   copyScripts(path.join(out, ".github", "hooks", "scripts"), bundledCtxSyncPath);
   writeText(
     path.join(out, "README.md"),
-    `# Context Sync — GitHub Copilot / VS Code Bundle\n\nInstall into a repository via \`ctxsync install copilot\`.\n`,
+    `# Code Agents Context Sync — GitHub Copilot / VS Code Bundle\n\nInstall into a repository via \`ctxsync install copilot\`.\n`,
   );
   return out;
 }
@@ -536,7 +536,7 @@ function buildWindsurfBundle(bundledCtxSyncPath, skills, memoryRuleBody) {
   copyScripts(path.join(out, "scripts"), bundledCtxSyncPath);
   writeText(
     path.join(out, "README.md"),
-    `# Context Sync — Windsurf Cascade Bundle\n\nInstall automatically via \`ctxsync install windsurf\` (global) or \`ctxsync install windsurf --project\`.\n`,
+    `# Code Agents Context Sync — Windsurf Cascade Bundle\n\nInstall automatically via \`ctxsync install windsurf\` (global) or \`ctxsync install windsurf --project\`.\n`,
   );
   return out;
 }
@@ -587,7 +587,7 @@ async function build() {
     }
   }
 
-  // 3. Native Antigravity plugin directory (dist/ag-context-sync/)
+  // 3. Native Antigravity plugin directory (dist/code-agents-context-sync/)
   fs.rmSync(PLUGIN_DIST, { recursive: true, force: true });
   copyRecursive(PLUGIN_SRC, PLUGIN_DIST);
 

@@ -32,8 +32,8 @@ export interface DoctorReport {
 
 function detectPluginStatus(repoRoot: string): string {
   const candidates = [
-    path.join(repoRoot, ".agents", "plugins", "ag-context-sync", "plugin.json"),
-    path.join(os.homedir(), ".gemini", "config", "plugins", "ag-context-sync", "plugin.json"),
+    path.join(repoRoot, ".agents", "plugins", "code-agents-context-sync", "plugin.json"),
+    path.join(os.homedir(), ".gemini", "config", "plugins", "code-agents-context-sync", "plugin.json"),
   ];
   for (const c of candidates) {
     if (fs.existsSync(c)) {
@@ -58,29 +58,29 @@ function detectAllHarnessStatus(repoRoot: string): Record<string, string> {
     antigravity: detectPluginStatus(repoRoot),
     claude: check(
       [
-        path.join(home, ".claude", "plugins", "ag-context-sync", ".claude-plugin", "plugin.json"),
+        path.join(home, ".claude", "plugins", "code-agents-context-sync", ".claude-plugin", "plugin.json"),
         path.join(repoRoot, ".claude", "hooks", "ctxsync", "ctxsync.mjs"),
       ],
       "ctxsync install claude",
     ),
     codex: check(
       [
-        path.join(home, ".codex", "plugins", "ag-context-sync", "plugin.json"),
-        path.join(repoRoot, ".codex", "plugins", "ag-context-sync", "plugin.json"),
+        path.join(home, ".codex", "plugins", "code-agents-context-sync", "plugin.json"),
+        path.join(repoRoot, ".codex", "plugins", "code-agents-context-sync", "plugin.json"),
       ],
       "ctxsync install codex",
     ),
     grok: check(
       [
-        path.join(home, ".grok", "plugins", "ag-context-sync", "plugin.json"),
-        path.join(repoRoot, ".grok", "plugins", "ag-context-sync", "plugin.json"),
+        path.join(home, ".grok", "plugins", "code-agents-context-sync", "plugin.json"),
+        path.join(repoRoot, ".grok", "plugins", "code-agents-context-sync", "plugin.json"),
       ],
       "ctxsync install grok",
     ),
     cursor: check(
       [
-        path.join(home, ".cursor", "plugins", "ag-context-sync", ".cursor-plugin", "plugin.json"),
-        path.join(repoRoot, ".cursor", "plugins", "ag-context-sync", ".cursor-plugin", "plugin.json"),
+        path.join(home, ".cursor", "plugins", "code-agents-context-sync", ".cursor-plugin", "plugin.json"),
+        path.join(repoRoot, ".cursor", "plugins", "code-agents-context-sync", ".cursor-plugin", "plugin.json"),
       ],
       "ctxsync install cursor",
     ),
@@ -90,7 +90,7 @@ function detectAllHarnessStatus(repoRoot: string): Record<string, string> {
     ),
     windsurf: check(
       [
-        path.join(home, ".codeium", "windsurf", "plugins", "ag-context-sync", "hooks.json"),
+        path.join(home, ".codeium", "windsurf", "plugins", "code-agents-context-sync", "hooks.json"),
         path.join(repoRoot, ".windsurf", "hooks", "ctxsync", "ctxsync.mjs"),
       ],
       "ctxsync install windsurf",

@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://ag-context-sync.dev/schema/v1.json",
-  "title": "AG Context Sync Configuration (v1)",
+  "$id": "https://code-agents-context-sync.dev/schema/v1.json",
+  "title": "Code Agents Context Sync Configuration (v1)",
   "description": "Schema for .context/context.json controlling rule, skill, and memory synchronization across Antigravity, Cursor, Claude Code, GitHub Copilot, and AGENTS.md.",
   "type": "object",
   "additionalProperties": false,

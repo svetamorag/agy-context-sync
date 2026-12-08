@@ -1,6 +1,6 @@
-# AG Context Sync (`ag-context-sync`)
+# Code Agents Context Sync (`code-agents-context-sync`)
 
-Native Antigravity plugin for **AG Context Sync** — keep rules, skills, and project memory in a single `.context/` folder and sync deterministically to **Antigravity**, **Cursor**, **Claude Code**, **GitHub Copilot**, and **`AGENTS.md`**. Local, zero network, zero telemetry.
+Native Antigravity plugin for **Code Agents Context Sync** — keep rules, skills, and project memory in a single `.context/` folder and sync deterministically to **Antigravity**, **Cursor**, **Claude Code**, **GitHub Copilot**, and **`AGENTS.md`**. Local, zero network, zero telemetry.
 
 ## Included Components
 

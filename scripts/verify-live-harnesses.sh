@@ -14,11 +14,11 @@ set -euo pipefail
 #
 # Usage on ctxsync-test-vm:
 #   # Offline native CLI verification (zero API keys):
-#   bash ~/agy-context-sync/scripts/verify-live-harnesses.sh
+#   bash ~/code-agents-context-sync/scripts/verify-live-harnesses.sh
 #
 #   # With live LLM canary verification:
 #   ANTHROPIC_API_KEY=... OPENAI_API_KEY=... XAI_API_KEY=... \
-#     bash ~/agy-context-sync/scripts/verify-live-harnesses.sh
+#     bash ~/code-agents-context-sync/scripts/verify-live-harnesses.sh
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
@@ -131,7 +131,7 @@ cd "$TEST_REPO"
 
 # --- CLAUDE CODE ---
 if command -v claude >/dev/null 2>&1; then
-  PLUGIN_DIR="$HOME/.claude/plugins/ag-context-sync"
+  PLUGIN_DIR="$HOME/.claude/plugins/code-agents-context-sync"
   if [ -d "$PLUGIN_DIR" ]; then
     if claude plugin validate "$PLUGIN_DIR" >/dev/null 2>&1; then
       record_pass "claude" "claude plugin validate passed for $PLUGIN_DIR"
@@ -204,7 +204,7 @@ fi
 
 # --- GOOGLE ANTIGRAVITY ---
 if command -v agy >/dev/null 2>&1; then
-  AGY_DIR="$HOME/.gemini/config/plugins/ag-context-sync"
+  AGY_DIR="$HOME/.gemini/config/plugins/code-agents-context-sync"
   if agy plugin validate --strict "$AGY_DIR" >/dev/null 2>&1; then
     record_pass "antigravity" "agy plugin validate --strict passed for $AGY_DIR"
   else

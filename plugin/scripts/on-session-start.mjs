@@ -80,7 +80,7 @@ try {
   if (mergeConflicts.length > 0) {
     const files = mergeConflicts.map((c) => `${c.file}:${c.line}`).join(", ");
     parts.push(
-      `[AG Context Sync] ${mergeConflicts.length} unresolved merge conflict(s) in .context/ (${files}). Run /sync-context or inspect those files to resolve before syncing.`,
+      `[Code Agents Context Sync] ${mergeConflicts.length} unresolved merge conflict(s) in .context/ (${files}). Run /sync-context or inspect those files to resolve before syncing.`,
     );
   }
   if (handoffMsg) {

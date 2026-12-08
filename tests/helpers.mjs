@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 export const REPO_ROOT = path.resolve(__dirname, "..");
 export const CLI_BIN = path.join(REPO_ROOT, "dist", "cli.mjs");
-export const PLUGIN_DIR = path.join(REPO_ROOT, "dist", "ag-context-sync");
+export const PLUGIN_DIR = path.join(REPO_ROOT, "dist", "code-agents-context-sync");
 export const PLUGIN_SCRIPTS = path.join(PLUGIN_DIR, "scripts");
 
 export function createTempRepo(prefix = "ctxsync-test-") {

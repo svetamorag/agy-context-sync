@@ -15,7 +15,7 @@ import {
 function getStateFilePath() {
   return (
     process.env.CTXSYNC_STOP_STATE ||
-    path.join(os.tmpdir(), "ag-context-sync-stop-reminded.json")
+    path.join(os.tmpdir(), "code-agents-context-sync-stop-reminded.json")
   );
 }
 

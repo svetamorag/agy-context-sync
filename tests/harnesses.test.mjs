@@ -27,11 +27,11 @@ describe("Multi-Harness Native Plugin Bundles & Installer", () => {
   it("builds all 7 native harness bundles in dist/ with manifests, MCP, hooks, skills, and ctxsync.mjs", () => {
     const expectedFiles = [
       // Antigravity
-      "ag-context-sync/plugin.json",
-      "ag-context-sync/mcp_config.json",
-      "ag-context-sync/hooks.json",
-      "ag-context-sync/scripts/ctxsync.mjs",
-      "ag-context-sync/skills/handoff/SKILL.md",
+      "code-agents-context-sync/plugin.json",
+      "code-agents-context-sync/mcp_config.json",
+      "code-agents-context-sync/hooks.json",
+      "code-agents-context-sync/scripts/ctxsync.mjs",
+      "code-agents-context-sync/skills/handoff/SKILL.md",
       // Claude Code
       "claude-code-plugin/.claude-plugin/plugin.json",
       "claude-code-plugin/.mcp.json",
@@ -258,16 +258,16 @@ describe("Multi-Harness Native Plugin Bundles & Installer", () => {
       assert.equal(inst.status, 0, inst.stderr);
 
       // Verify Antigravity, Claude, Codex, Cursor, Copilot, Windsurf installed
-      assert.ok(fs.existsSync(path.join(home, ".gemini/config/plugins/ag-context-sync/plugin.json")));
-      assert.ok(fs.existsSync(path.join(home, ".claude/plugins/ag-context-sync/.claude-plugin/plugin.json")));
-      assert.ok(fs.existsSync(path.join(home, ".codex/plugins/ag-context-sync/plugin.json")));
+      assert.ok(fs.existsSync(path.join(home, ".gemini/config/plugins/code-agents-context-sync/plugin.json")));
+      assert.ok(fs.existsSync(path.join(home, ".claude/plugins/code-agents-context-sync/.claude-plugin/plugin.json")));
+      assert.ok(fs.existsSync(path.join(home, ".codex/plugins/code-agents-context-sync/plugin.json")));
       assert.ok(fs.existsSync(path.join(home, ".codex/skills/handoff/SKILL.md")));
-      assert.ok(fs.existsSync(path.join(home, ".grok/plugins/ag-context-sync/plugin.json")));
+      assert.ok(fs.existsSync(path.join(home, ".grok/plugins/code-agents-context-sync/plugin.json")));
       assert.ok(fs.existsSync(path.join(home, ".grok/skills/handoff/SKILL.md")));
       assert.ok(fs.existsSync(path.join(home, ".grok/hooks/hooks.json")));
-      assert.ok(fs.existsSync(path.join(home, ".cursor/plugins/ag-context-sync/.cursor-plugin/plugin.json")));
+      assert.ok(fs.existsSync(path.join(home, ".cursor/plugins/code-agents-context-sync/.cursor-plugin/plugin.json")));
       assert.ok(fs.existsSync(path.join(repo, ".github/hooks/ctxsync.json")));
-      assert.ok(fs.existsSync(path.join(home, ".codeium/windsurf/plugins/ag-context-sync/hooks.json")));
+      assert.ok(fs.existsSync(path.join(home, ".codeium/windsurf/plugins/code-agents-context-sync/hooks.json")));
 
       // Verify unrelated user configs were preserved
       const cursorMcp = JSON.parse(fs.readFileSync(path.join(home, ".cursor/mcp.json"), "utf8"));
@@ -297,10 +297,10 @@ describe("Multi-Harness Native Plugin Bundles & Installer", () => {
       const uninst = runScript(CLI_BIN, ["uninstall", "all", "--cwd", repo, "--home", home], "");
       assert.equal(uninst.status, 0, uninst.stderr);
 
-      assert.ok(!fs.existsSync(path.join(home, ".gemini/config/plugins/ag-context-sync")));
-      assert.ok(!fs.existsSync(path.join(home, ".claude/plugins/ag-context-sync")));
-      assert.ok(!fs.existsSync(path.join(home, ".codex/plugins/ag-context-sync")));
-      assert.ok(!fs.existsSync(path.join(home, ".grok/plugins/ag-context-sync")));
+      assert.ok(!fs.existsSync(path.join(home, ".gemini/config/plugins/code-agents-context-sync")));
+      assert.ok(!fs.existsSync(path.join(home, ".claude/plugins/code-agents-context-sync")));
+      assert.ok(!fs.existsSync(path.join(home, ".codex/plugins/code-agents-context-sync")));
+      assert.ok(!fs.existsSync(path.join(home, ".grok/plugins/code-agents-context-sync")));
       const grokTomlAfter = fs.readFileSync(path.join(home, ".grok/config.toml"), "utf8");
       assert.ok(grokTomlAfter.includes('model = "grok-code-fast"'));
       assert.ok(!grokTomlAfter.includes("[mcp_servers.ctx]"));

@@ -155,7 +155,7 @@ function main() {
 
     // --- ANTIGRAVITY ---
     {
-      const root = path.join(home, ".gemini", "config", "plugins", "ag-context-sync");
+      const root = path.join(home, ".gemini", "config", "plugins", "code-agents-context-sync");
       const mcp = JSON.parse(fs.readFileSync(path.join(root, "mcp_config.json"), "utf8")).mcpServers.ctx;
       const args = mcp.args.map((a) => a.replace("${PLUGIN_ROOT}", root));
       testMcpServer("antigravity", mcp.command, args, repo);
@@ -176,7 +176,7 @@ function main() {
 
     // --- CLAUDE CODE ---
     {
-      const root = path.join(home, ".claude", "plugins", "ag-context-sync");
+      const root = path.join(home, ".claude", "plugins", "code-agents-context-sync");
       const mcp = JSON.parse(fs.readFileSync(path.join(root, ".mcp.json"), "utf8")).mcpServers.ctx;
       const args = mcp.args.map((a) => a.replace("${CLAUDE_PLUGIN_ROOT}", root));
       testMcpServer("claude", mcp.command, args, repo);

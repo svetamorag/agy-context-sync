@@ -1,7 +1,7 @@
 {
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
-  "name": "ag-context-sync",
-  "displayName": "Context Sync",
+  "name": "code-agents-context-sync",
+  "displayName": "Code Agents Context Sync",
   "version": "1.0.0",
   "description": "One source for rules, skills and project memory, synced to Antigravity, Cursor, Claude Code and Copilot. Local, no telemetry.",
   "logo": "assets/logo.svg",
@@ -14,7 +14,7 @@
     "name": "Sveta Morag",
     "url": "https://github.com/svetamorag"
   },
-  "repository": "https://github.com/svetamorag/agy-context-sync",
+  "repository": "https://github.com/svetamorag/code-agents-context-sync",
   "license": "MIT",
   "keywords": [
     "rules",

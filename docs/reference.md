@@ -1,4 +1,4 @@
-# Context Sync (`ctxsync`) — Complete Reference
+# Code Agents Context Sync (`ctxsync`) — Complete Reference
 
 Complete reference for the `ctxsync` CLI, harness plugins, slash commands, MCP server (`ctx`), hooks, `.context/` structure, and programmatic JavaScript/TypeScript API.
 
@@ -77,8 +77,8 @@ targets: [antigravity, cursor, claude, copilot, codex, grok, windsurf]
 | `ctxsync watch [--yes\|-y]` | `0` on SIGINT/SIGTERM | Watches `.context/` recursively (debounced) and re-syncs automatically on edits. |
 | `ctxsync hook install` | `0` ok, `1` error | Idempotently installs a `ctxsync sync --check` block into `.git/hooks/pre-commit`. |
 | `ctxsync install <harness\|all> [--global\|--project] [--home <dir>] [--dry-run]` | `0` ok, `1` error | Installs the native plugin, MCP server (`ctx`), lifecycle hooks, and slash commands/skills for `antigravity`, `claude`, `codex`, `grok`, `cursor`, `copilot`, `windsurf`, or `all`. Safely merges into existing JSON/TOML configs without overwriting unrelated entries. |
-| `ctxsync uninstall <harness\|all> [--global\|--project] [--home <dir>] [--dry-run]` | `0` ok, `1` error | Cleanly removes Context Sync plugin files, hooks, and MCP entries for the target harness(es) while preserving unrelated user configuration. |
-| `ctxsync mcp` | `0` on EOF | Starts the local stdio JSON-RPC 2.0 MCP server exposing all 8 Context Sync tools. |
+| `ctxsync uninstall <harness\|all> [--global\|--project] [--home <dir>] [--dry-run]` | `0` ok, `1` error | Cleanly removes Code Agents Context Sync plugin files, hooks, and MCP entries for the target harness(es) while preserving unrelated user configuration. |
+| `ctxsync mcp` | `0` on EOF | Starts the local stdio JSON-RPC 2.0 MCP server exposing all 8 Code Agents Context Sync tools. |
 | `ctxsync doctor [--mcp]` | `0` ok | Prints workspace health: `.context/` counts, targets, drift, unresolved merge conflicts, degradations, always-on token footprint, lint counts, and plugin status across all 7 harnesses. Pass `--mcp` to print manual MCP config snippets. |
 | `ctxsync export [--out\|-o <file.zip>] [--source-only] [--global] [--home <dir>] [--allow-secrets]` | `0` ok, `1` error | Exports skills, `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, rules, memory, overrides, and IDE configs plus `export-manifest.json` into a deterministic ZIP archive (blocks export if secrets are detected unless `--allow-secrets` is passed). |
 | `ctxsync eject` | `0` ok, `1` error | Strips `<!-- ctxsync: generated from ... -->` markers from lock-tracked files and deletes `.context/.sync-lock.json`, leaving all generated files intact as normal editable files. |
@@ -121,7 +121,7 @@ All 4 hook scripts (`on-session-start.mjs`, `guard-generated.mjs`, `on-source-ch
 
 | Harness | Built Bundle (`dist/`) | Native Components |
 |---|---|---|
-| **Antigravity** | `dist/ag-context-sync/` | `plugin.json`, `mcp_config.json`, `hooks.json` (4 hooks), 4 skills, `rules/project-memory.md` |
+| **Antigravity** | `dist/code-agents-context-sync/` | `plugin.json`, `mcp_config.json`, `hooks.json` (4 hooks), 4 skills, `rules/project-memory.md` |
 | **Claude Code** | `dist/claude-code-plugin/` | `.claude-plugin/plugin.json` + `icon.png`, `.mcp.json`, `hooks/hooks.json` (4 hooks), 4 skills |
 | **OpenAI Codex CLI** | `dist/codex-plugin/` | `plugin.json`, `mcp.json` + `config.toml.snippet`, `hooks/hooks.json` (4 hooks), 4 skills |
 | **xAI Grok Build (`grok`)** | `dist/grok-plugin/` | `plugin.json`, `mcp.json` + `config.toml.snippet`, `hooks/hooks.json` (4 hooks), 4 skills |
@@ -167,7 +167,7 @@ Exported from `dist/index.mjs` (TypeScript declarations in `dist/types/index.d.t
 | `npm run build` | Bundle `dist/index.mjs`, `dist/cli.mjs`, `dist/types/*.d.ts`, and all 7 self-contained harness bundles. |
 | `npm run build:plugin` | Rebuild all 7 harness plugin bundles in `dist/`. |
 | `npm run build:release` | Full build + create `.tar.gz` release archives and `.sha256` checksums for all 7 harness bundles. |
-| `npm run validate:plugin` | Run `agy plugin validate --strict ./dist/ag-context-sync`. |
+| `npm run validate:plugin` | Run `agy plugin validate --strict ./dist/code-agents-context-sync`. |
 | `npm test` | Build and execute `node --test tests/*.test.mjs` (49 tests across 7 suites). |
 | `npm run verify:e2e` | Run config-driven E2E MCP + hook verification across all 7 harnesses (15 checks). |
 | `npm run check` | Run full local gate: `typecheck` → `test` → `verify:e2e` → `validate:plugin`. |

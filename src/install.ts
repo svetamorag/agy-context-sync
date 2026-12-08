@@ -45,8 +45,8 @@ export interface InstallResult {
   actions: HarnessInstallAction[];
 }
 
-const TOML_START = "# >>> ag-context-sync (managed by ctxsync) >>>";
-const TOML_END = "# <<< ag-context-sync <<<";
+const TOML_START = "# >>> code-agents-context-sync (managed by ctxsync) >>>";
+const TOML_END = "# <<< code-agents-context-sync <<<";
 const SKILL_NAMES = ["handoff", "sync-context", "export-context", "remember"];
 
 export function isHarnessName(value: string): value is HarnessName {
@@ -61,15 +61,15 @@ export function resolveDistDir(explicit?: string): string {
 
   // When running from dist/cli.mjs or dist/index.mjs, __dirname IS dist/
   const here = path.dirname(fileURLToPath(import.meta.url));
-  if (fs.existsSync(path.join(here, "ag-context-sync", "plugin.json"))) {
+  if (fs.existsSync(path.join(here, "code-agents-context-sync", "plugin.json"))) {
     return here;
   }
   const parentDist = path.resolve(here, "..", "dist");
-  if (fs.existsSync(path.join(parentDist, "ag-context-sync", "plugin.json"))) {
+  if (fs.existsSync(path.join(parentDist, "code-agents-context-sync", "plugin.json"))) {
     return parentDist;
   }
   const cwdDist = path.resolve(process.cwd(), "dist");
-  if (fs.existsSync(path.join(cwdDist, "ag-context-sync", "plugin.json"))) {
+  if (fs.existsSync(path.join(cwdDist, "code-agents-context-sync", "plugin.json"))) {
     return cwdDist;
   }
   throw new Error(
@@ -148,7 +148,7 @@ function removeMcpJson(
 function isCtxSyncHookEntry(entry: unknown): boolean {
   const serialized = JSON.stringify(entry ?? "");
   return (
-    serialized.includes("ag-context-sync") ||
+    serialized.includes("code-agents-context-sync") ||
     serialized.includes("on-session-start.mjs") ||
     serialized.includes("guard-generated.mjs") ||
     serialized.includes("on-source-change.mjs") ||
@@ -275,11 +275,11 @@ function installSingleHarness(
 
   switch (harness) {
     case "antigravity": {
-      const src = path.join(distDir, "ag-context-sync");
+      const src = path.join(distDir, "code-agents-context-sync");
       const dest =
         scope === "global"
-          ? path.join(homeDir, ".gemini", "config", "plugins", "ag-context-sync")
-          : path.join(repoRoot, ".agents", "plugins", "ag-context-sync");
+          ? path.join(homeDir, ".gemini", "config", "plugins", "code-agents-context-sync")
+          : path.join(repoRoot, ".agents", "plugins", "code-agents-context-sync");
       if (!dryRun) fs.rmSync(dest, { recursive: true, force: true });
       copyDirRecursive(src, dest, dryRun);
       installedPaths.push(dest);
@@ -290,12 +290,12 @@ function installSingleHarness(
     case "claude": {
       const src = path.join(distDir, "claude-code-plugin");
       if (scope === "global") {
-        const dest = path.join(homeDir, ".claude", "plugins", "ag-context-sync");
+        const dest = path.join(homeDir, ".claude", "plugins", "code-agents-context-sync");
         if (!dryRun) fs.rmSync(dest, { recursive: true, force: true });
         copyDirRecursive(src, dest, dryRun);
         installedPaths.push(dest);
         notes.push(
-          `Load with: claude --plugin-dir "${dest}" (or enable ag-context-sync in Claude Code plugins).`,
+          `Load with: claude --plugin-dir "${dest}" (or enable code-agents-context-sync in Claude Code plugins).`,
         );
       } else {
         const scriptsDest = path.join(repoRoot, ".claude", "hooks", "ctxsync");
@@ -382,7 +382,7 @@ function installSingleHarness(
     case "codex": {
       const src = path.join(distDir, "codex-plugin");
       const base = scope === "global" ? path.join(homeDir, ".codex") : path.join(repoRoot, ".codex");
-      const pluginDest = path.join(base, "plugins", "ag-context-sync");
+      const pluginDest = path.join(base, "plugins", "code-agents-context-sync");
       if (!dryRun) fs.rmSync(pluginDest, { recursive: true, force: true });
       copyDirRecursive(src, pluginDest, dryRun);
       installedPaths.push(pluginDest);
@@ -463,7 +463,7 @@ function installSingleHarness(
     case "grok": {
       const src = path.join(distDir, "grok-plugin");
       const base = scope === "global" ? path.join(homeDir, ".grok") : path.join(repoRoot, ".grok");
-      const pluginDest = path.join(base, "plugins", "ag-context-sync");
+      const pluginDest = path.join(base, "plugins", "code-agents-context-sync");
       if (!dryRun) fs.rmSync(pluginDest, { recursive: true, force: true });
       copyDirRecursive(src, pluginDest, dryRun);
       installedPaths.push(pluginDest);
@@ -543,7 +543,7 @@ function installSingleHarness(
       const src = path.join(distDir, "cursor-plugin");
       const base =
         scope === "global" ? path.join(homeDir, ".cursor") : path.join(repoRoot, ".cursor");
-      const pluginDest = path.join(base, "plugins", "ag-context-sync");
+      const pluginDest = path.join(base, "plugins", "code-agents-context-sync");
       if (!dryRun) fs.rmSync(pluginDest, { recursive: true, force: true });
       copyDirRecursive(src, pluginDest, dryRun);
       installedPaths.push(pluginDest);
@@ -654,7 +654,7 @@ function installSingleHarness(
       const src = path.join(distDir, "windsurf-bundle");
       if (scope === "global") {
         const base = path.join(homeDir, ".codeium", "windsurf");
-        const pluginDest = path.join(base, "plugins", "ag-context-sync");
+        const pluginDest = path.join(base, "plugins", "code-agents-context-sync");
         if (!dryRun) fs.rmSync(pluginDest, { recursive: true, force: true });
         copyDirRecursive(src, pluginDest, dryRun);
         installedPaths.push(pluginDest);
@@ -739,7 +739,7 @@ function installSingleHarness(
 }
 
 /**
- * Install the native Context Sync plugin / bundle for one or all harnesses.
+ * Install the native Code Agents Context Sync plugin / bundle for one or all harnesses.
  */
 export function installHarness(opts: InstallOptions): InstallResult {
   const homeDir = opts.homeDir ? path.resolve(opts.homeDir) : os.homedir();
@@ -765,7 +765,7 @@ export interface UninstallResult {
 }
 
 /**
- * Uninstall the Context Sync plugin / bundle for one or all harnesses cleanly,
+ * Uninstall the Code Agents Context Sync plugin / bundle for one or all harnesses cleanly,
  * preserving unrelated user MCP servers, hooks, and settings.
  */
 export function uninstallHarness(opts: InstallOptions): UninstallResult {
@@ -788,13 +788,13 @@ export function uninstallHarness(opts: InstallOptions): UninstallResult {
       case "antigravity":
         rmIfExists(
           scope === "global"
-            ? path.join(homeDir, ".gemini", "config", "plugins", "ag-context-sync")
-            : path.join(repoRoot, ".agents", "plugins", "ag-context-sync"),
+            ? path.join(homeDir, ".gemini", "config", "plugins", "code-agents-context-sync")
+            : path.join(repoRoot, ".agents", "plugins", "code-agents-context-sync"),
         );
         break;
       case "claude":
         if (scope === "global") {
-          rmIfExists(path.join(homeDir, ".claude", "plugins", "ag-context-sync"));
+          rmIfExists(path.join(homeDir, ".claude", "plugins", "code-agents-context-sync"));
         } else {
           rmIfExists(path.join(repoRoot, ".claude", "hooks", "ctxsync"));
           for (const s of SKILL_NAMES) rmIfExists(path.join(repoRoot, ".claude", "skills", s));
@@ -809,7 +809,7 @@ export function uninstallHarness(opts: InstallOptions): UninstallResult {
       case "codex": {
         const base =
           scope === "global" ? path.join(homeDir, ".codex") : path.join(repoRoot, ".codex");
-        rmIfExists(path.join(base, "plugins", "ag-context-sync"));
+        rmIfExists(path.join(base, "plugins", "code-agents-context-sync"));
         const skillsBase =
           scope === "global"
             ? path.join(homeDir, ".codex", "skills")
@@ -826,7 +826,7 @@ export function uninstallHarness(opts: InstallOptions): UninstallResult {
       case "grok": {
         const base =
           scope === "global" ? path.join(homeDir, ".grok") : path.join(repoRoot, ".grok");
-        rmIfExists(path.join(base, "plugins", "ag-context-sync"));
+        rmIfExists(path.join(base, "plugins", "code-agents-context-sync"));
         for (const s of SKILL_NAMES) rmIfExists(path.join(base, "skills", s));
         if (removeHooksJson(path.join(base, "hooks", "hooks.json"), dryRun)) {
           removedPaths.push(`${path.join(base, "hooks", "hooks.json")} (ctxsync hooks)`);
@@ -839,7 +839,7 @@ export function uninstallHarness(opts: InstallOptions): UninstallResult {
       case "cursor": {
         const base =
           scope === "global" ? path.join(homeDir, ".cursor") : path.join(repoRoot, ".cursor");
-        rmIfExists(path.join(base, "plugins", "ag-context-sync"));
+        rmIfExists(path.join(base, "plugins", "code-agents-context-sync"));
         for (const s of SKILL_NAMES) {
           rmIfExists(path.join(base, "skills", s));
           rmIfExists(path.join(base, "commands", `${s}.md`));
@@ -873,7 +873,7 @@ export function uninstallHarness(opts: InstallOptions): UninstallResult {
       case "windsurf": {
         if (scope === "global") {
           const base = path.join(homeDir, ".codeium", "windsurf");
-          rmIfExists(path.join(base, "plugins", "ag-context-sync"));
+          rmIfExists(path.join(base, "plugins", "code-agents-context-sync"));
           if (removeMcpJson(path.join(base, "mcp_config.json"), "mcpServers", dryRun)) {
             removedPaths.push(`${path.join(base, "mcp_config.json")} (ctx entry)`);
           }

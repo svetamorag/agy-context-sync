@@ -19,7 +19,7 @@ import { applySyncPlan, computeSyncPlan, syncRepo } from "./plan.js";
 import { detectSecrets } from "./secrets.js";
 import { ACTIVATION_MODES, type ActivationMode, type TargetId } from "./types.js";
 
-const SERVER_NAME = "ag-context-sync";
+const SERVER_NAME = "code-agents-context-sync";
 const SERVER_VERSION = "1.0.0";
 
 interface JsonRpcRequest {

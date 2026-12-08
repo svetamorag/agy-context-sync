@@ -287,7 +287,7 @@ export function exportContextZip(
   }
 
   const manifest = {
-    format: "ag-context-sync-export",
+    format: "code-agents-context-sync-export",
     version: 1,
     scope: isGlobal ? "global" : "repo",
     includeGenerated,
