@@ -23,7 +23,7 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm run build
-      - run: node --test tests/*.test.mjs
+      - run: node --test
       - name: Run 7-harness config-driven E2E verification
         if: runner.os != 'Windows'
         run: npm run verify:e2e

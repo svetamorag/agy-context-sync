@@ -44,7 +44,7 @@
     "build:plugin": "node scripts/build.mjs --plugin-only",
     "build:release": "node scripts/build.mjs --archive",
     "validate:plugin": "agy plugin validate --strict ./dist/code-agents-context-sync",
-    "test": "npm run build && node --test tests/*.test.mjs",
+    "test": "npm run build && node --test",
     "verify:e2e": "node scripts/verify-e2e.mjs",
     "lint:code": "tsc --noEmit",
     "check": "npm run typecheck && npm test && npm run verify:e2e && npm run validate:plugin"
