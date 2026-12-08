@@ -505,11 +505,13 @@ describe("Memory, Lint, Security, MCP, CLI & Plugin Strict Validation", () => {
         assert.equal(byPath.get(".agents/skills/deploy/scripts/run.sh").executable, true);
       }
 
-      // Verify standard `unzip -t` accepts our ZIP if installed
-      const whichUnzip = spawnSync("which", ["unzip"], { encoding: "utf8" });
-      if (whichUnzip.status === 0) {
-        const testUnzip = spawnSync("unzip", ["-t", zipPath], { encoding: "utf8" });
-        assert.equal(testUnzip.status, 0, `unzip -t failed: ${testUnzip.stdout}\n${testUnzip.stderr}`);
+      // Verify standard `unzip -t` accepts our ZIP if installed (POSIX)
+      if (process.platform !== "win32") {
+        const whichUnzip = spawnSync("which", ["unzip"], { encoding: "utf8" });
+        if (whichUnzip.status === 0) {
+          const testUnzip = spawnSync("unzip", ["-t", zipPath], { encoding: "utf8" });
+          assert.equal(testUnzip.status, 0, `unzip -t failed: ${testUnzip.stdout}\n${testUnzip.stderr}`);
+        }
       }
 
       // Determinism: exporting twice produces identical ZIP bytes
@@ -567,6 +569,7 @@ describe("Memory, Lint, Security, MCP, CLI & Plugin Strict Validation", () => {
   });
 
   it("Antigravity plugin passes `agy plugin validate --strict --json` with zero findings", () => {
+    if (process.platform === "win32") return;
     const which = spawnSync("which", ["agy"], { encoding: "utf8" });
     if (which.status !== 0) {
       // Skip cleanly in CI environments without agy binary installed

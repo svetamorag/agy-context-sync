@@ -86,10 +86,25 @@ export function assertInsideRoot(rootDir: string, targetPath: string): string {
  */
 export function toRepoPath(repoRoot: string, targetPath: string): string | null {
   if (!targetPath) return null;
-  const resolvedRoot = path.resolve(repoRoot);
-  const resolvedTarget = path.isAbsolute(targetPath)
+  let resolvedRoot = path.resolve(repoRoot);
+  let resolvedTarget = path.isAbsolute(targetPath)
     ? path.resolve(targetPath)
     : path.resolve(resolvedRoot, targetPath);
+
+  if (process.platform === "win32") {
+    try {
+      if (fs.existsSync(resolvedRoot)) resolvedRoot = fs.realpathSync(resolvedRoot);
+      if (fs.existsSync(resolvedTarget)) resolvedTarget = fs.realpathSync(resolvedTarget);
+    } catch {
+      // Fallback to resolved paths
+    }
+    const lowerRoot = resolvedRoot.toLowerCase();
+    const lowerTarget = resolvedTarget.toLowerCase();
+    const lowerRootWithSep = lowerRoot.endsWith(path.sep) ? lowerRoot : lowerRoot + path.sep;
+    if (lowerTarget === lowerRoot) return "";
+    if (!lowerTarget.startsWith(lowerRootWithSep)) return null;
+    return toPosixPath(path.relative(resolvedRoot, resolvedTarget));
+  }
 
   const rootWithSep = resolvedRoot.endsWith(path.sep)
     ? resolvedRoot
