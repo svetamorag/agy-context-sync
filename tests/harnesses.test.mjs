@@ -392,11 +392,13 @@ describe("Multi-Harness Native Plugin Bundles & Installer", () => {
         }
         assert.ok(synced, "Running MCP server should auto-sync all targets when .ctxsync_context/ is saved");
       } finally {
+        const exited = new Promise((resolve) => child.once("exit", resolve));
         child.stdin.end();
         child.kill();
+        await Promise.race([exited, new Promise((r) => setTimeout(r, 1000))]);
       }
     } finally {
-      fs.rmSync(dir, { recursive: true, force: true });
+      fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
     }
   });
 });

@@ -304,7 +304,9 @@ describe("Adapters — 15 fixtures, golden snapshots, and performance", () => {
       const scriptFile = rendered.find(
         (f) => f.path === ".agents/skills/deploy-staging/scripts/deploy.sh",
       );
-      assert.equal(scriptFile.executable, true);
+      if (process.platform !== "win32") {
+        assert.equal(scriptFile.executable, true);
+      }
       // Script should NOT have HTML comments injected
       assert.ok(!scriptFile.content.toString("utf8").includes("<!--"));
     } finally {

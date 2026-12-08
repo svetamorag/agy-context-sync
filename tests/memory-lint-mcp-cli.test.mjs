@@ -499,9 +499,11 @@ describe("Memory, Lint, Security, MCP, CLI & Plugin Strict Validation", () => {
       assert.ok(byPath.has(".github/copilot-instructions.md"));
       assert.ok(byPath.has(".github/instructions/api.instructions.md"));
 
-      // Executable bit preserved on skill script
-      assert.equal(byPath.get(".ctxsync_context/skills/deploy/scripts/run.sh").executable, true);
-      assert.equal(byPath.get(".agents/skills/deploy/scripts/run.sh").executable, true);
+      // Executable bit preserved on skill script (POSIX only; NTFS has no +x mode bits)
+      if (process.platform !== "win32") {
+        assert.equal(byPath.get(".ctxsync_context/skills/deploy/scripts/run.sh").executable, true);
+        assert.equal(byPath.get(".agents/skills/deploy/scripts/run.sh").executable, true);
+      }
 
       // Verify standard `unzip -t` accepts our ZIP if installed
       const whichUnzip = spawnSync("which", ["unzip"], { encoding: "utf8" });
