@@ -26,7 +26,7 @@ fi
 cd "$WORK_DIR"
 
 echo "==> [3/6] Installing dev dependencies, building all 7 bundles, and running unit tests..."
-npm ci
+npm ci --registry=https://registry.npmjs.org
 npm run typecheck
 npm test
 
@@ -34,7 +34,7 @@ echo "==> [4/6] Running config-driven E2E verification across all 7 harnesses...
 npm run verify:e2e
 
 echo "==> [5/6] Installing real CLI harnesses (Claude Code, OpenAI Codex) on this VM..."
-npm install -g @anthropic-ai/claude-code @openai/codex || true
+sudo npm install -g @anthropic-ai/claude-code @openai/codex || true
 command -v claude >/dev/null 2>&1 && echo "    claude: $(claude --version)" || echo "    claude: not installed"
 command -v codex >/dev/null 2>&1 && echo "    codex:  $(codex --version)" || echo "    codex:  not installed"
 
