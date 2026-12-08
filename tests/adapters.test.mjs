@@ -37,7 +37,7 @@ function assertGolden(name, rendered) {
     fs.mkdirSync(GOLDEN_DIR, { recursive: true });
     fs.writeFileSync(goldenPath, actual, "utf8");
   }
-  const expected = fs.readFileSync(goldenPath, "utf8");
+  const expected = fs.readFileSync(goldenPath, "utf8").replace(/\r\n/g, "\n");
   assert.equal(actual, expected, `Golden snapshot mismatch for "${name}"`);
 }
 
